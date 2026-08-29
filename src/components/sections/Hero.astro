@@ -1,0 +1,97 @@
+---
+import { resume } from '../../data/resume';
+import { withBase } from '../../lib/url';
+import Icon from '../ui/Icon.astro';
+
+const { profile } = resume;
+---
+
+<section
+  id="hero"
+  aria-label="Introduction"
+  class="relative flex min-h-[100svh] items-center overflow-hidden"
+>
+  {
+    /*
+    Two layers behind the copy: a CSS gradient that is always present, and the
+    WebGL canvas that mounts on top of it. If WebGL never initialises — no
+    context, reduced motion, a shader failure — the gradient is what shows, so
+    the hero degrades instead of going blank.
+  */
+  }
+  <div
+    class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(65%_55%_at_50%_38%,color-mix(in_oklch,var(--accent)_22%,transparent),transparent_72%)]"
+    aria-hidden="true"
+  >
+  </div>
+  <div data-hero-canvas class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+  <div
+    class="to-bg pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-page py-28">
+    <div class="max-w-3xl">
+      {
+        profile.available && (
+          <p class="reveal border-border-base bg-surface/70 text-fluid-xs text-text-muted mb-6 inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono backdrop-blur">
+            <span class="relative flex size-2">
+              <span class="bg-accent-2 absolute inline-flex size-full rounded-full opacity-70 motion-safe:animate-ping" />
+              <span class="bg-accent-2 relative inline-flex size-2 rounded-full" />
+            </span>
+            Open to new opportunities
+          </p>
+        )
+      }
+
+      <h1 class="reveal text-fluid-4xl font-bold tracking-tight">
+        <span class="text-gradient">{profile.name}</span>
+      </h1>
+
+      <p class="reveal text-fluid-xl text-text-muted mt-4 font-medium">
+        {profile.headline}
+      </p>
+
+      <p class="reveal text-fluid-lg text-text-muted mt-6 max-w-2xl">
+        {profile.pitch}
+      </p>
+
+      <div class="reveal mt-10 flex flex-wrap items-center gap-3">
+        <a
+          href="#projects"
+          data-nav-link
+          class="group bg-accent text-accent-contrast hover:bg-accent-hover inline-flex items-center gap-2 rounded-xl px-5 py-3 font-semibold transition-all duration-200 hover:gap-3"
+        >
+          View my work
+          <Icon name="arrow" size={18} />
+        </a>
+
+        <a
+          href={withBase('/resume.pdf')}
+          download
+          class="border-border-strong text-text-base hover:border-accent hover:text-accent inline-flex items-center gap-2 rounded-xl border px-5 py-3 font-semibold transition-colors duration-200"
+        >
+          <Icon name="download" size={18} />
+          Download resume
+        </a>
+      </div>
+
+      <div class="reveal mt-10 flex items-center gap-5">
+        {
+          profile.links.map((link) => (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-text-faint hover:text-accent transition-colors duration-150"
+              aria-label={link.label}
+            >
+              <Icon name={link.icon ?? 'link'} size={22} />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

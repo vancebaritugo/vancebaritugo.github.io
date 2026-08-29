@@ -1,0 +1,93 @@
+---
+import { sections } from '../../data/resume';
+import { withBase } from '../../lib/url';
+import Icon from '../ui/Icon.astro';
+---
+
+<header data-site-header class="site-header fixed inset-x-0 top-0 z-50">
+  <div class="container-page flex h-16 items-center justify-between gap-4 sm:h-18">
+    {
+      /*
+      No aria-label here: an override that does not contain the visible text
+      fails WCAG 2.5.3 (Label in Name) and breaks voice control. The visible
+      text is the accessible name; the prompt glyph is decoration.
+    */
+    }
+    <a
+      href={withBase('/')}
+      class="text-fluid-sm text-text-base font-mono font-semibold tracking-tight"
+    >
+      <span class="text-accent" aria-hidden="true">&gt;</span> vance<span class="text-text-faint"
+        >.dev</span
+      >
+    </a>
+
+    <nav aria-label="Sections" class="hidden items-center gap-7 md:flex">
+      {
+        sections.map((section) => (
+          <a
+            href={`#${section.id}`}
+            data-nav-link
+            class="nav-link text-fluid-sm text-text-muted hover:text-text-base transition-colors duration-150"
+          >
+            {section.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-1.5">
+      {
+        /*
+        Doubles as the mobile navigation. Below `md` the section links are
+        hidden, so this is the only way to reach them — the palette already
+        lists every section plus the resume and contact actions, which is why
+        there is no separate hamburger menu to keep in sync.
+      */
+      }
+      <button
+        type="button"
+        data-open-palette
+        class="border-border-base bg-bg-subtle text-fluid-xs text-text-muted hover:border-border-strong hover:text-text-base inline-flex items-center gap-2 rounded-lg border px-2 py-1.5 font-mono transition-colors duration-150 sm:px-2.5"
+        aria-label="Open menu and search"
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5" stroke-linecap="round"></path>
+        </svg>
+        <span class="hidden sm:inline">Search</span>
+        <kbd class="border-border-base hidden rounded border px-1 py-px text-[10px] sm:inline"
+          >⌘K</kbd
+        >
+      </button>
+
+      <a
+        href={withBase('/resume.pdf')}
+        class="bg-accent text-fluid-xs text-accent-contrast hover:bg-accent-hover hidden items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition-colors duration-150 sm:inline-flex"
+        download
+      >
+        <Icon name="download" size={14} />
+        Resume
+      </a>
+
+      <button
+        type="button"
+        data-theme-toggle
+        class="border-border-base text-text-muted hover:border-border-strong hover:text-text-base inline-flex size-9 items-center justify-center rounded-lg border transition-colors duration-150"
+        aria-pressed="true"
+        aria-label="Switch to light theme"
+      >
+        <Icon name="sun" size={17} class="hidden dark:block" />
+        <Icon name="moon" size={17} class="block dark:hidden" />
+      </button>
+    </div>
+  </div>
+</header>

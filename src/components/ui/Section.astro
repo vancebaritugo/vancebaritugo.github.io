@@ -1,0 +1,28 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  /** Small label above the heading — the "01 / About" eyebrow. */
+  eyebrow?: string;
+  class?: string;
+}
+
+const { id, title, eyebrow, class: className = '' } = Astro.props;
+const headingId = `${id}-heading`;
+---
+
+<section id={id} aria-labelledby={headingId} class={`container-page py-20 sm:py-28 ${className}`}>
+  <header class="reveal mb-10 sm:mb-14">
+    {
+      eyebrow && (
+        <p class="text-fluid-xs text-accent mb-3 font-mono tracking-[0.18em] uppercase">
+          {eyebrow}
+        </p>
+      )
+    }
+    <h2 id={headingId} class="text-fluid-2xl font-semibold">{title}</h2>
+    <div class="from-accent/50 via-border-base mt-5 h-px w-full bg-gradient-to-r to-transparent">
+    </div>
+  </header>
+  <slot />
+</section>

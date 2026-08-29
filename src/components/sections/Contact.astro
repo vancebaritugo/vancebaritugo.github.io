@@ -1,0 +1,75 @@
+---
+import { resume } from '../../data/resume';
+import { withBase } from '../../lib/url';
+import Section from '../ui/Section.astro';
+import Icon from '../ui/Icon.astro';
+
+const { profile } = resume;
+---
+
+<Section id="contact" title="Get in touch" eyebrow="05 / Contact">
+  <div class="reveal surface-card overflow-hidden">
+    <div
+      class="relative bg-[radial-gradient(70%_120%_at_15%_0%,color-mix(in_oklch,var(--accent)_16%,transparent),transparent_70%)] p-8 sm:p-12"
+    >
+      <h3 class="text-fluid-2xl max-w-xl font-semibold">
+        Looking for someone who ships? Let's talk.
+      </h3>
+      <p class="text-fluid-lg text-text-muted mt-4 max-w-xl">
+        The fastest way to reach me is email — I read everything and reply to anything that isn't a
+        cold sales pitch.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a
+          href={`mailto:${profile.email}`}
+          class="bg-accent text-accent-contrast hover:bg-accent-hover inline-flex items-center gap-2 rounded-xl px-5 py-3 font-semibold transition-colors duration-200"
+        >
+          <Icon name="mail" size={18} />
+          {profile.email}
+        </a>
+
+        <button
+          type="button"
+          data-copy={profile.email}
+          class="border-border-strong text-text-muted hover:border-accent hover:text-accent inline-flex items-center gap-2 rounded-xl border px-4 py-3 font-semibold transition-colors duration-200"
+          aria-label={`Copy ${profile.email} to clipboard`}
+        >
+          <span class="copy-idle items-center gap-2">
+            <Icon name="copy" size={18} />
+          </span>
+          <span class="copy-done items-center gap-2">
+            <Icon name="check" size={18} />
+          </span>
+        </button>
+
+        <a
+          href={withBase('/resume.pdf')}
+          download
+          class="border-border-strong text-text-muted hover:border-accent hover:text-accent inline-flex items-center gap-2 rounded-xl border px-5 py-3 font-semibold transition-colors duration-200"
+        >
+          <Icon name="download" size={18} />
+          Resume (PDF)
+        </a>
+      </div>
+
+      <ul class="border-border-base mt-10 flex flex-wrap gap-6 border-t pt-6">
+        {
+          profile.links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-text-muted hover:text-accent inline-flex items-center gap-2 transition-colors duration-150"
+              >
+                <Icon name={link.icon ?? 'link'} size={18} />
+                {link.handle ?? link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</Section>

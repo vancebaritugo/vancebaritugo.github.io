@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/sections/Header.astro';
+import Hero from '../components/sections/Hero.astro';
+import About from '../components/sections/About.astro';
+import Experience from '../components/sections/Experience.astro';
+import Skills from '../components/sections/Skills.astro';
+import Projects from '../components/sections/Projects.astro';
+import Contact from '../components/sections/Contact.astro';
+import Footer from '../components/sections/Footer.astro';
+import CommandPalette from '../components/islands/CommandPalette.tsx';
+import { resume, sections } from '../data/resume';
+import { withBase } from '../lib/url';
+
+const { profile } = resume;
+const title = `${profile.name} — ${profile.headline}`;
+---
+
+<Base title={title}>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <Header />
+
+  <main id="main">
+    <Hero />
+    <About />
+    <Experience />
+    <Skills />
+    <Projects />
+    <Contact />
+  </main>
+
+  <Footer />
+
+  {
+    /*
+    client:idle so the palette never competes with first paint — but with an
+    explicit timeout. The hero's WebGL loop runs a permanent requestAnimationFrame,
+    which can starve requestIdleCallback indefinitely on a busy or low-end
+    device; without the timeout the palette can simply never hydrate, and on
+    mobile it is the only navigation there is.
+  */
+  }
+  <CommandPalette
+    client:idle={{ timeout: 1500 }}
+    sections={sections}
+    email={profile.email}
+    resumeUrl={withBase('/resume.pdf')}
+    links={profile.links.map((link) => ({ label: link.label, href: link.href }))}
+  />
+</Base>
+
+<script>
+  import { initTheme } from '../scripts/theme';
+  import { initEffects, teardownEffects } from '../scripts/effects';
+  import { initHeroCanvas } from '../scripts/hero-canvas';
+
+  function start() {
+    // The theme toggle and the enhancement layer are interactive, so they go
+    // in straight away.
+    initTheme();
+    initEffects();
+
+    // The hero canvas is purely decorative and runs a permanent animation
+    // loop, which measurably delays the command palette's hydration if it
+    // starts first. Yield to the browser so interactivity always wins the
+    // race; a decorative backdrop appearing a beat later is invisible, an
+    // unresponsive ⌘K is not.
+    const startCanvas = () => initHeroCanvas();
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(startCanvas, { timeout: 2500 });
+    } else {
+      setTimeout(startCanvas, 300);
+    }
+  }
+
+  start();
+
+  // View transitions reuse the document, so listeners have to be rebound and
+  // the previous page's observers torn down on every navigation.
+  document.addEventListener('astro:after-swap', start);
+  document.addEventListener('astro:before-swap', teardownEffects);
+
+  // Any element can request the palette; the island listens for this event.
+  document.addEventListener('click', (event) => {
+    const trigger = (event.target as HTMLElement | null)?.closest('[data-open-palette]');
+    if (!trigger) return;
+    document.dispatchEvent(new CustomEvent('open-command-palette'));
+  });
+</script>

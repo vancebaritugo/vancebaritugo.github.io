@@ -1,0 +1,52 @@
+---
+import { resume } from '../../data/resume';
+import Section from '../ui/Section.astro';
+import Icon from '../ui/Icon.astro';
+
+const { profile } = resume;
+const paragraphs = profile.summary.split('\n\n');
+---
+
+<Section id="about" title="About" eyebrow="01 / About">
+  <div class="grid gap-10 md:grid-cols-[1.6fr_1fr] md:gap-16">
+    <div class="reveal text-fluid-lg text-text-muted space-y-5">
+      {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+
+    <aside class="reveal">
+      <dl class="surface-card space-y-4 p-6">
+        <div>
+          <dt class="text-fluid-xs text-text-faint font-mono tracking-wider uppercase">Location</dt>
+          <dd class="text-text-base mt-1 flex items-center gap-2">
+            <Icon name="location" size={16} class="text-accent" />
+            {profile.location}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-fluid-xs text-text-faint font-mono tracking-wider uppercase">Focus</dt>
+          <dd class="text-text-base mt-1">{profile.headline}</dd>
+        </div>
+        <div>
+          <dt class="text-fluid-xs text-text-faint font-mono tracking-wider uppercase">
+            Elsewhere
+          </dt>
+          <dd class="mt-2 flex flex-col gap-2">
+            {
+              profile.links.map((link) => (
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-fluid-sm text-text-muted hover:text-accent inline-flex items-center gap-2 transition-colors duration-150"
+                >
+                  <Icon name={link.icon ?? 'link'} size={16} />
+                  {link.handle ?? link.label}
+                </a>
+              ))
+            }
+          </dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+</Section>

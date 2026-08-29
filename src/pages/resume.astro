@@ -1,0 +1,318 @@
+---
+import Base from '../layouts/Base.astro';
+import { resume, formatRange } from '../data/resume';
+
+const { profile, experience, projects, skills, education, certifications } = resume;
+const title = `${profile.name} — Resume`;
+
+// Strip the protocol for display; the full URL stays on the href and is what
+// the PDF's link annotation carries.
+const display = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+const hasCertifications = certifications.length > 0;
+---
+
+<Base title={title} bare noindex>
+  <main class="resume-page">
+    <header class="resume-header">
+      <h1>{profile.name}</h1>
+      <p class="resume-headline">{profile.headline}</p>
+      <ul class="resume-contact">
+        <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+        <li>{profile.location}</li>
+        {
+          profile.links.map((link) => (
+            <li>
+              <a href={link.href}>{display(link.href)}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </header>
+
+    <section class="resume-section">
+      <h2>Summary</h2>
+      <p>{profile.summary}</p>
+    </section>
+
+    <section class="resume-section">
+      <h2>Experience</h2>
+      {
+        experience.map((job) => (
+          <article class="resume-entry">
+            <div class="resume-entry-head">
+              <h3>
+                {job.role} · {job.company}
+              </h3>
+              <span class="resume-dates">{formatRange(job.start, job.end)}</span>
+            </div>
+            {job.location && <p class="resume-meta">{job.location}</p>}
+            {job.summary && <p>{job.summary}</p>}
+            <ul>
+              {job.bullets.map((bullet) => (
+                <li>{bullet}</li>
+              ))}
+            </ul>
+            {job.tech.length > 0 && <p class="resume-meta">{job.tech.join(' · ')}</p>}
+          </article>
+        ))
+      }
+    </section>
+
+    <section class="resume-section">
+      <h2>Projects</h2>
+      {
+        projects.map((project) => (
+          <article class="resume-entry">
+            <div class="resume-entry-head">
+              <h3>{project.name}</h3>
+              {(project.links.live ?? project.links.repo) && (
+                <span class="resume-dates">
+                  <a href={project.links.live ?? project.links.repo}>
+                    {display(project.links.live ?? project.links.repo!)}
+                  </a>
+                </span>
+              )}
+            </div>
+            <p>{project.blurb}</p>
+            {project.tech.length > 0 && <p class="resume-meta">{project.tech.join(' · ')}</p>}
+          </article>
+        ))
+      }
+    </section>
+
+    <section class="resume-section">
+      <h2>Skills</h2>
+      <dl class="resume-skills">
+        {
+          skills.map((group) => (
+            <div>
+              <dt>{group.group}</dt>
+              <dd>{group.items.join(' · ')}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="resume-section">
+      <h2>Education</h2>
+      {
+        education.map((entry) => (
+          <article class="resume-entry">
+            <div class="resume-entry-head">
+              <h3>
+                {entry.degree}
+                {entry.field ? `, ${entry.field}` : ''}
+              </h3>
+              {entry.start && entry.end && (
+                <span class="resume-dates">{formatRange(entry.start, entry.end)}</span>
+              )}
+            </div>
+            <p class="resume-meta">
+              {entry.school}
+              {entry.location ? ` · ${entry.location}` : ''}
+            </p>
+            {entry.notes && <p>{entry.notes}</p>}
+          </article>
+        ))
+      }
+    </section>
+
+    {
+      hasCertifications && (
+        <section class="resume-section">
+          <h2>Certifications</h2>
+          <ul>
+            {certifications.map((cert) => (
+              <li>
+                {cert.credentialUrl ? <a href={cert.credentialUrl}>{cert.name}</a> : cert.name} —{' '}
+                {cert.issuer}
+                {cert.issued ? ` (${cert.issued})` : ''}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </main>
+</Base>
+
+<style is:global>
+  /*
+    The print route is deliberately its own visual system. It shares the resume
+    data with the homepage but none of its styling: PDFs and paper want dense,
+    high-contrast, ink-cheap type, which is the opposite of what the site wants.
+  */
+  .resume-page {
+    --ink: #14161c;
+    --ink-muted: #4a5060;
+    --rule: #d5d8e0;
+
+    max-width: 46rem;
+    margin-inline: auto;
+    padding: 3rem 1.5rem 4rem;
+    color: var(--ink);
+    background: #fff;
+    font-size: 10.5pt;
+    line-height: 1.5;
+  }
+
+  .resume-page a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .resume-header h1 {
+    font-size: 22pt;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  .resume-headline {
+    margin: 0.2rem 0 0;
+    font-size: 12pt;
+    color: var(--ink-muted);
+  }
+
+  .resume-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 9.5pt;
+    color: var(--ink-muted);
+  }
+
+  .resume-section {
+    margin-top: 1.6rem;
+    /* Never orphan a section heading at the foot of a page. */
+    break-inside: auto;
+  }
+
+  .resume-section > h2 {
+    margin: 0 0 0.7rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--rule);
+    font-size: 10pt;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    break-after: avoid;
+  }
+
+  .resume-entry {
+    margin-bottom: 1.05rem;
+    break-inside: avoid;
+  }
+
+  .resume-entry-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .resume-entry h3 {
+    margin: 0;
+    font-size: 11pt;
+    font-weight: 650;
+  }
+
+  .resume-dates {
+    flex-shrink: 0;
+    font-size: 9pt;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .resume-meta {
+    margin: 0.15rem 0 0;
+    font-size: 9pt;
+    color: var(--ink-muted);
+  }
+
+  .resume-entry p,
+  .resume-section > p {
+    margin: 0.3rem 0 0;
+  }
+
+  .resume-entry ul,
+  .resume-section > ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.05rem;
+  }
+
+  .resume-entry li,
+  .resume-section > li {
+    margin-bottom: 0.18rem;
+  }
+
+  .resume-skills {
+    margin: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .resume-skills > div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.75rem;
+  }
+
+  .resume-skills dt {
+    font-weight: 650;
+  }
+
+  .resume-skills dd {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 30rem) {
+    .resume-entry-head {
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+    .resume-skills > div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 14mm 15mm;
+    }
+
+    html,
+    body {
+      background: #fff !important;
+    }
+
+    .resume-page {
+      max-width: none;
+      padding: 0;
+      font-size: 10pt;
+    }
+
+    .resume-page a {
+      border-bottom: none;
+    }
+
+    /*
+      Tracked-out uppercase makes Chromium emit one glyph run per letter, so
+      headings extract from the PDF as "E X P E R I E N C E". Résumé parsers
+      key off those headings, so the print output drops the tracking and keeps
+      the uppercase — visually near-identical, and machine-readable.
+    */
+    .resume-section > h2 {
+      letter-spacing: normal;
+    }
+  }
+</style>

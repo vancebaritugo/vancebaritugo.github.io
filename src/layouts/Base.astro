@@ -1,0 +1,109 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { resume } from '../data/resume';
+import { withBase } from '../lib/url';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Print routes opt out of the nav, footer and all decorative motion. */
+  bare?: boolean;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = resume.profile.summary.slice(0, 158),
+  bare = false,
+  noindex = false,
+} = Astro.props;
+
+const { profile } = resume;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(withBase('/og.png'), Astro.site).href;
+
+// JSON-LD is built from the same resume object as the visible page, so a
+// content edit updates the structured data automatically.
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.headline,
+  description: profile.summary,
+  url: canonical,
+  sameAs: profile.links.map((link) => link.href),
+};
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#0e1018" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link
+      rel="preload"
+      href={withBase('/fonts/inter-var.woff2')}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(personSchema)} />
+
+    {
+      /*
+      Blocking, inline, and deliberately before any paint. Anything async here —
+      including a deferred module — lets the wrong theme render for a frame,
+      which reads as a white flash on a dark-default site.
+    */
+    }
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark';
+          root.dataset.theme = theme;
+        } catch (e) {
+          root.dataset.theme = 'dark';
+        }
+      })();
+    </script>
+
+    <ClientRouter />
+  </head>
+
+  <body>
+    <slot name="before-body" />
+    <slot />
+    {!bare && <slot name="after-body" />}
+  </body>
+</html>

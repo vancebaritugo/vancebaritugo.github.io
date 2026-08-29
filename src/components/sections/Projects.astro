@@ -1,0 +1,96 @@
+---
+import { resume } from '../../data/resume';
+import Section from '../ui/Section.astro';
+import Chip from '../ui/Chip.astro';
+import Icon from '../ui/Icon.astro';
+
+// Featured projects lead the grid and span two columns.
+const projects = [...resume.projects].sort(
+  (a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)),
+);
+---
+
+<Section id="projects" title="Projects" eyebrow="04 / Projects">
+  <div class="grid gap-5 sm:grid-cols-2">
+    {
+      projects.map((project) => {
+        const primary = project.links.live ?? project.links.repo ?? project.links.docs;
+        return (
+          <article
+            data-tilt
+            class:list={[
+              'tilt-card reveal surface-card relative flex flex-col p-6 sm:p-7',
+              project.featured && 'sm:col-span-2',
+            ]}
+          >
+            <div class="flex items-start justify-between gap-4">
+              <h3 class="text-fluid-lg text-text-base font-semibold">
+                {primary ? (
+                  <a
+                    href={primary}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="hover:text-accent transition-colors duration-150"
+                  >
+                    {/* Stretched hit area so the whole card is clickable, while
+                        the accessible name stays on the link itself. */}
+                    <span class="absolute inset-0" aria-hidden="true" />
+                    {project.name}
+                  </a>
+                ) : (
+                  project.name
+                )}
+              </h3>
+              {project.featured && (
+                <span class="bg-accent-soft text-accent shrink-0 rounded-full px-2.5 py-1 font-mono text-[11px]">
+                  Featured
+                </span>
+              )}
+            </div>
+
+            {project.role && (
+              <p class="text-fluid-xs text-text-faint mt-1 font-mono">{project.role}</p>
+            )}
+
+            <p class="text-text-muted mt-3 flex-1">{project.blurb}</p>
+
+            <ul class="mt-5 flex flex-wrap gap-2" aria-label={`${project.name} tech stack`}>
+              {project.tech.map((item) => (
+                <li>
+                  <Chip>{item}</Chip>
+                </li>
+              ))}
+            </ul>
+
+            {(project.links.repo || project.links.live) && (
+              <div class="border-border-base relative z-10 mt-5 flex flex-wrap items-center gap-4 border-t pt-4">
+                {project.links.repo && (
+                  <a
+                    href={project.links.repo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-fluid-sm text-text-muted hover:text-accent inline-flex items-center gap-1.5 transition-colors duration-150"
+                  >
+                    <Icon name="github" size={16} />
+                    Source
+                  </a>
+                )}
+                {project.links.live && (
+                  <a
+                    href={project.links.live}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-fluid-sm text-text-muted hover:text-accent inline-flex items-center gap-1.5 transition-colors duration-150"
+                  >
+                    <Icon name="link" size={16} />
+                    Live
+                  </a>
+                )}
+              </div>
+            )}
+          </article>
+        );
+      })
+    }
+  </div>
+</Section>

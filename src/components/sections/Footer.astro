@@ -1,0 +1,23 @@
+---
+import { resume } from '../../data/resume';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-border-base border-t">
+  <div
+    class="container-page text-fluid-sm text-text-faint flex flex-col items-center justify-between gap-3 py-8 sm:flex-row"
+  >
+    <p>© {year} {resume.profile.name}</p>
+    <p class="text-fluid-xs font-mono">
+      Built with Astro &amp; Tailwind ·
+      <button
+        type="button"
+        data-open-palette
+        class="hover:text-accent underline decoration-dotted underline-offset-4 transition-colors duration-150"
+      >
+        Press ⌘K
+      </button>
+    </p>
+  </div>
+</footer>
