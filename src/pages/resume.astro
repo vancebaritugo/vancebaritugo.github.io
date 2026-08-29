@@ -32,7 +32,7 @@ const hasCertifications = certifications.length > 0;
 
     <section class="resume-section">
       <h2>Summary</h2>
-      <p>{profile.summary}</p>
+      <p>{profile.pitch}</p>
     </section>
 
     <section class="resume-section">
@@ -154,8 +154,8 @@ const hasCertifications = certifications.length > 0;
     padding: 3rem 1.5rem 4rem;
     color: var(--ink);
     background: #fff;
-    font-size: 10.5pt;
-    line-height: 1.5;
+    font-size: 9.6pt;
+    line-height: 1.34;
   }
 
   .resume-page a {
@@ -189,13 +189,13 @@ const hasCertifications = certifications.length > 0;
   }
 
   .resume-section {
-    margin-top: 1.6rem;
+    margin-top: 0.9rem;
     /* Never orphan a section heading at the foot of a page. */
     break-inside: auto;
   }
 
   .resume-section > h2 {
-    margin: 0 0 0.7rem;
+    margin: 0 0 0.5rem;
     padding-bottom: 0.25rem;
     border-bottom: 1px solid var(--rule);
     font-size: 10pt;
@@ -206,7 +206,7 @@ const hasCertifications = certifications.length > 0;
   }
 
   .resume-entry {
-    margin-bottom: 1.05rem;
+    margin-bottom: 0.6rem;
     break-inside: avoid;
   }
 
@@ -249,19 +249,22 @@ const hasCertifications = certifications.length > 0;
 
   .resume-entry li,
   .resume-section > li {
-    margin-bottom: 0.18rem;
+    margin-bottom: 0.1rem;
   }
 
   .resume-skills {
     margin: 0;
     display: grid;
-    gap: 0.35rem;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.22rem 1.6rem;
   }
 
   .resume-skills > div {
-    display: grid;
-    grid-template-columns: 7.5rem 1fr;
-    gap: 0.75rem;
+    display: block;
+  }
+
+  .resume-skills dt {
+    display: block;
   }
 
   .resume-skills dt {
@@ -287,7 +290,7 @@ const hasCertifications = certifications.length > 0;
   @media print {
     @page {
       size: A4;
-      margin: 14mm 15mm;
+      margin: 11mm 13mm;
     }
 
     html,
@@ -298,7 +301,7 @@ const hasCertifications = certifications.length > 0;
     .resume-page {
       max-width: none;
       padding: 0;
-      font-size: 10pt;
+      font-size: 9.4pt;
     }
 
     .resume-page a {

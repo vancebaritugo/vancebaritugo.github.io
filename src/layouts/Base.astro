@@ -12,12 +12,7 @@ interface Props {
   noindex?: boolean;
 }
 
-const {
-  title,
-  description = resume.profile.summary.slice(0, 158),
-  bare = false,
-  noindex = false,
-} = Astro.props;
+const { title, description = resume.profile.pitch, bare = false, noindex = false } = Astro.props;
 
 const { profile } = resume;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;

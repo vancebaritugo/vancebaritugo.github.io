@@ -86,7 +86,7 @@ async function main() {
       format: 'A4',
       printBackground: true,
       preferCSSPageSize: true,
-      margin: { top: '14mm', right: '15mm', bottom: '14mm', left: '15mm' },
+      margin: { top: '11mm', right: '13mm', bottom: '11mm', left: '13mm' },
       tagged: true,
     });
 

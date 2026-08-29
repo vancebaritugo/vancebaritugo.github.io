@@ -20,7 +20,10 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   build: {
-    inlineStylesheets: 'auto',
+    // Two pages, one stylesheet, ~7KB gzipped: inlining it removes a
+    // render-blocking round-trip, which matters more here than sharing one
+    // cached file between the homepage and the print route.
+    inlineStylesheets: 'always',
   },
   prefetch: {
     prefetchAll: true,
