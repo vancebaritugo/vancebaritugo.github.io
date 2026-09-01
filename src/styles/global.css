@@ -7,13 +7,27 @@
 
 /* ---------------------------------------------------------------------------
    Fonts — self-hosted, no third-party request.
+
+   Fraunces carries a variable optical-size axis alongside weight: at display
+   sizes it reads as a characterful, slightly inky serif, and at small sizes it
+   sharpens back up to something legible. `font-optical-sizing: auto` (the
+   default whenever the axis exists) is what makes that automatic — the same
+   file looks like two different type styles depending on where it's used.
    --------------------------------------------------------------------------- */
 @font-face {
-  font-family: 'Inter Variable';
+  font-family: 'Fraunces Variable';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url('/fonts/inter-var.woff2') format('woff2');
+  src: url('/fonts/fraunces-var.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/archivo-var.woff2') format('woff2');
 }
 
 @font-face {
@@ -26,48 +40,52 @@
 
 /* ---------------------------------------------------------------------------
    Semantic color primitives. Light is the base; dark overrides below.
-   Every value is oklch so gradients and hover mixes interpolate cleanly.
+   Every value is oklch so hover mixes and fades interpolate cleanly.
+
+   One accent, not a two-hue gradient pair — a warm, ink-like vermillion that
+   reads as a deliberate choice rather than a default. Paper and warm-black
+   tones replace pure white/gray so text never sits on a clinical grayscale.
    --------------------------------------------------------------------------- */
 :root {
-  --bg: oklch(98.5% 0.004 265);
-  --bg-subtle: oklch(96.2% 0.006 265);
-  --surface: oklch(100% 0 0);
-  --surface-raised: oklch(99.2% 0.003 265);
-  --border: oklch(89% 0.008 265);
-  --border-strong: oklch(80% 0.012 265);
-  --text: oklch(21% 0.015 265);
+  --bg: oklch(97% 0.014 78);
+  --bg-subtle: oklch(94.2% 0.017 76);
+  --surface: oklch(99.3% 0.008 80);
+  --surface-raised: oklch(100% 0 0);
+  --border: oklch(84% 0.022 68);
+  --border-strong: oklch(72% 0.028 62);
+  --text: oklch(24% 0.024 45);
   /* Both tiers are held above 4.5:1 on --surface and --bg-subtle so the
      small mono labels that use them still pass AA as normal-size text. */
-  --text-muted: oklch(46% 0.014 265);
-  --text-faint: oklch(54% 0.014 265);
-  --accent: oklch(56% 0.213 292);
-  --accent-hover: oklch(50% 0.219 292);
-  --accent-soft: oklch(95% 0.032 292);
-  --accent-contrast: oklch(99% 0 0);
-  --accent-2: oklch(70% 0.145 195);
-  --shadow-color: 265 40% 12%;
-  --shadow-strength: 4%;
+  --text-muted: oklch(45% 0.024 48);
+  --text-faint: oklch(55% 0.022 50);
+  --accent: oklch(55% 0.19 35);
+  --accent-hover: oklch(48% 0.195 35);
+  --accent-soft: oklch(93% 0.045 42);
+  --accent-contrast: oklch(99% 0.008 40);
+  --positive: oklch(56% 0.13 148);
+  --shadow-color: 40 45% 15%;
+  --shadow-strength: 5%;
 
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --bg: oklch(15.5% 0.012 265);
-  --bg-subtle: oklch(18.5% 0.014 265);
-  --surface: oklch(20.5% 0.015 265);
-  --surface-raised: oklch(24% 0.017 265);
-  --border: oklch(29% 0.018 265);
-  --border-strong: oklch(38% 0.022 265);
-  --text: oklch(96% 0.006 265);
-  --text-muted: oklch(72% 0.014 265);
-  --text-faint: oklch(58% 0.014 265);
-  --accent: oklch(72% 0.168 292);
-  --accent-hover: oklch(78% 0.155 292);
-  --accent-soft: oklch(28% 0.06 292);
-  --accent-contrast: oklch(16% 0.02 292);
-  --accent-2: oklch(78% 0.13 195);
-  --shadow-color: 265 60% 2%;
-  --shadow-strength: 22%;
+  --bg: oklch(17% 0.018 48);
+  --bg-subtle: oklch(20% 0.02 47);
+  --surface: oklch(22.5% 0.022 47);
+  --surface-raised: oklch(26.5% 0.024 46);
+  --border: oklch(33% 0.026 45);
+  --border-strong: oklch(43% 0.03 43);
+  --text: oklch(94% 0.017 68);
+  --text-muted: oklch(74% 0.02 60);
+  --text-faint: oklch(58% 0.02 55);
+  --accent: oklch(72% 0.16 45);
+  --accent-hover: oklch(78% 0.15 45);
+  --accent-soft: oklch(30% 0.06 44);
+  --accent-contrast: oklch(15% 0.02 45);
+  --positive: oklch(68% 0.13 148);
+  --shadow-color: 40 60% 2%;
+  --shadow-strength: 30%;
 
   color-scheme: dark;
 }
@@ -90,11 +108,11 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-accent-contrast: var(--accent-contrast);
-  --color-accent-2: var(--accent-2);
+  --color-positive: var(--positive);
 
+  --font-serif: 'Fraunces Variable', ui-serif, Georgia, 'Times New Roman', serif;
   --font-sans:
-    'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
-    Arial, sans-serif;
+    'Archivo Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono:
     'JetBrains Mono Variable', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
 
@@ -106,12 +124,11 @@
   --text-fluid-xl: clamp(1.375rem, 1.24rem + 0.68vw, 1.75rem);
   --text-fluid-2xl: clamp(1.75rem, 1.5rem + 1.25vw, 2.5rem);
   --text-fluid-3xl: clamp(2.25rem, 1.8rem + 2.25vw, 3.5rem);
-  --text-fluid-4xl: clamp(2.75rem, 1.9rem + 4.25vw, 5.25rem);
+  --text-fluid-4xl: clamp(2.75rem, 1.9rem + 4.25vw, 5.5rem);
 
   /* Shared motion vocabulary so everything on the page eases alike. */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --duration-fast: 150ms;
   --duration-base: 280ms;
   --duration-slow: 620ms;
@@ -149,10 +166,11 @@
   h2,
   h3,
   h4 {
-    line-height: 1.12;
-    letter-spacing: -0.022em;
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    line-height: 1.1;
+    letter-spacing: -0.008em;
     text-wrap: balance;
-    font-weight: 650;
   }
 
   p {
@@ -162,7 +180,7 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 3px;
   }
 
   /* Never rely on the UA default, which is invisible on dark surfaces. */
@@ -198,28 +216,25 @@
   padding-inline: clamp(1.25rem, 5vw, 3rem);
 }
 
-@utility text-gradient {
-  background-image: linear-gradient(
-    115deg,
-    var(--text) 0%,
-    var(--text) 35%,
-    var(--accent) 70%,
-    var(--accent-2) 100%
-  );
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  /* Descenders get clipped without a little breathing room. */
-  padding-bottom: 0.08em;
-}
-
+/* Flat, bordered "index card" — no glow, no drop shadow doing the work of
+   depth. A hairline border and a slightly lighter fill than the page is the
+   whole effect; hover states (where a card is interactive) add weight to the
+   border, never a shadow. */
 @utility surface-card {
   background-color: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 1rem;
-  box-shadow:
-    0 1px 2px -1px hsl(var(--shadow-color) / var(--shadow-strength)),
-    0 4px 12px -4px hsl(var(--shadow-color) / var(--shadow-strength));
+  border-radius: 0.75rem;
+}
+
+/* Grid paper backdrop — a nod to graph paper and schematics rather than a
+   glowing gradient blob. Deliberately faint and entirely static: no
+   requestAnimationFrame loop, nothing to disable under reduced motion. */
+@utility grid-paper {
+  background-image:
+    linear-gradient(color-mix(in oklch, var(--border) 70%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--border) 70%, transparent) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(to bottom, black, transparent 92%);
 }
 
 /* ---------------------------------------------------------------------------
@@ -267,8 +282,7 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Reduced motion. Kills animation everywhere, including the WebGL island's
-   requestAnimationFrame loop, which reads this same query via matchMedia.
+   Reduced motion. Kills animation everywhere.
    --------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -320,24 +334,6 @@ html.theme-wipe::view-transition-new(root) {
 }
 
 /* ---------------------------------------------------------------------------
-   WebGL palette. Exposed as raw 0-1 float triples so the hero shader can read
-   theme colors straight from CSS with no color-space conversion at runtime.
-   --------------------------------------------------------------------------- */
-:root {
-  --webgl-c1: 0.36 0.28 0.86;
-  --webgl-c2: 0.19 0.72 0.78;
-  --webgl-c3: 0.97 0.97 0.99;
-  --webgl-alpha: 0.55;
-}
-
-[data-theme='dark'] {
-  --webgl-c1: 0.49 0.36 0.98;
-  --webgl-c2: 0.24 0.83 0.86;
-  --webgl-c3: 0.06 0.07 0.1;
-  --webgl-alpha: 0.85;
-}
-
-/* ---------------------------------------------------------------------------
    Component-level effects
    --------------------------------------------------------------------------- */
 @keyframes fade-in {
@@ -360,91 +356,6 @@ html.theme-wipe::view-transition-new(root) {
   }
 }
 
-/* Magnetic cursor ring. `pointer-events: none` is load-bearing — without it the
-   ring would swallow every click on the page. */
-.cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 90;
-  width: 26px;
-  height: 26px;
-  border: 1.5px solid var(--accent);
-  border-radius: 999px;
-  pointer-events: none;
-  opacity: 0;
-  will-change: transform;
-  transition:
-    opacity var(--duration-base) var(--ease-out-soft),
-    background-color var(--duration-base) var(--ease-out-soft),
-    border-color var(--duration-base) var(--ease-out-soft);
-}
-
-.cursor-ring.is-visible {
-  opacity: 0.7;
-}
-
-.cursor-ring.is-active {
-  background-color: color-mix(in oklch, var(--accent) 16%, transparent);
-  border-color: var(--accent-2);
-}
-
-/* Only draw the custom cursor where a real pointer exists, and never when the
-   visitor has asked for reduced motion. */
-@media (pointer: coarse), (prefers-reduced-motion: reduce) {
-  .cursor-ring {
-    display: none;
-  }
-}
-
-/* Tilt cards. The transform reads CSS custom properties written by the pointer
-   handler, so the JS never touches the style string itself. */
-.tilt-card {
-  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transform-style: preserve-3d;
-  transition:
-    transform var(--duration-base) var(--ease-out-soft),
-    border-color var(--duration-base) var(--ease-out-soft),
-    box-shadow var(--duration-base) var(--ease-out-soft);
-}
-
-.tilt-card:hover,
-.tilt-card:focus-within {
-  border-color: color-mix(in oklch, var(--accent) 45%, var(--border));
-  box-shadow:
-    0 2px 4px -2px hsl(var(--shadow-color) / var(--shadow-strength)),
-    0 18px 40px -18px color-mix(in oklch, var(--accent) 55%, transparent);
-}
-
-/* Specular sheen that tracks the pointer across the card. */
-.tilt-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    38rem circle at var(--glare-x, 50%) var(--glare-y, 50%),
-    color-mix(in oklch, var(--accent) 14%, transparent),
-    transparent 42%
-  );
-  transition: opacity var(--duration-base) var(--ease-out-soft);
-}
-
-.tilt-card:hover::after {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tilt-card {
-    transform: none !important;
-  }
-  .tilt-card::after {
-    display: none;
-  }
-}
-
 /* Sticky header: transparent over the hero, frosted once scrolled. */
 .site-header {
   transition:
@@ -455,9 +366,9 @@ html.theme-wipe::view-transition-new(root) {
 }
 
 .site-header.is-scrolled {
-  background-color: color-mix(in oklch, var(--bg) 78%, transparent);
+  background-color: color-mix(in oklch, var(--bg) 82%, transparent);
   border-bottom-color: var(--border);
-  backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.15);
 }
 
 .nav-link {
@@ -499,7 +410,7 @@ html.theme-wipe::view-transition-new(root) {
 }
 [data-copy].is-copied .copy-done {
   display: inline-flex;
-  color: var(--accent-2);
+  color: var(--positive);
 }
 
 /* Timeline spine, drawn in as the section scrolls past. */
@@ -532,7 +443,7 @@ html.theme-wipe::view-transition-new(root) {
   top: -100%;
   z-index: 200;
   padding: 0.65rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: 0.375rem;
   background-color: var(--accent);
   color: var(--accent-contrast);
   font-weight: 600;

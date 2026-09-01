@@ -37,34 +37,40 @@ async function launch() {
   }
 }
 
-const template = ({ name, headline, fontBase64 }) => /* html */ `
+const template = ({ name, headline, serifBase64, sansBase64 }) => /* html */ `
 <!doctype html>
 <meta charset="utf-8" />
 <style>
   @font-face {
-    font-family: 'Inter Variable';
+    font-family: 'Fraunces Variable';
     font-weight: 100 900;
-    src: url(data:font/woff2;base64,${fontBase64}) format('woff2');
+    src: url(data:font/woff2;base64,${serifBase64}) format('woff2');
+  }
+  @font-face {
+    font-family: 'Archivo Variable';
+    font-weight: 100 900;
+    src: url(data:font/woff2;base64,${sansBase64}) format('woff2');
   }
   * { margin: 0; box-sizing: border-box; }
   body {
     width: 1200px; height: 630px;
     display: flex; flex-direction: column; justify-content: center;
     padding: 84px;
-    font-family: 'Inter Variable', system-ui, sans-serif;
-    color: #f2f3f7;
-    background:
-      radial-gradient(70% 90% at 15% 0%, rgba(124,92,255,0.42), transparent 62%),
-      radial-gradient(55% 80% at 92% 100%, rgba(62,211,220,0.30), transparent 58%),
-      #0e1016;
+    font-family: 'Archivo Variable', system-ui, sans-serif;
+    color: #f3ece0;
+    background: #211a14;
   }
-  .rule { width: 92px; height: 5px; border-radius: 999px;
-          background: linear-gradient(90deg,#7c5cff,#3ed3dc); }
-  h1 { font-size: 78px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; margin-top: 34px; }
-  p  { font-size: 34px; font-weight: 500; color: #a7adbe; margin-top: 22px; }
+  .rule { width: 92px; height: 5px; border-radius: 2px; background: #c1502b; }
+  h1 {
+    font-family: 'Fraunces Variable', Georgia, serif;
+    font-optical-sizing: auto;
+    font-size: 80px; font-weight: 380; letter-spacing: -0.01em; line-height: 1.08;
+    margin-top: 34px;
+  }
+  p  { font-size: 34px; font-weight: 450; color: #bdb0a0; margin-top: 22px; }
   .foot { position: absolute; bottom: 84px; left: 84px; right: 84px;
           display: flex; justify-content: space-between;
-          font-size: 22px; color: #7d849a; font-family: ui-monospace, monospace; }
+          font-size: 22px; color: #8c8072; font-family: ui-monospace, monospace; }
 </style>
 <div class="rule"></div>
 <h1>${name}</h1>
@@ -94,7 +100,10 @@ async function mirrorIntoDist(file) {
 
 async function main() {
   const profile = await readProfile();
-  const fontBase64 = (await readFile(resolve(root, 'public/fonts/inter-var.woff2'))).toString(
+  const serifBase64 = (await readFile(resolve(root, 'public/fonts/fraunces-var.woff2'))).toString(
+    'base64',
+  );
+  const sansBase64 = (await readFile(resolve(root, 'public/fonts/archivo-var.woff2'))).toString(
     'base64',
   );
 
@@ -104,7 +113,9 @@ async function main() {
       viewport: { width: 1200, height: 630 },
       deviceScaleFactor: 1,
     });
-    await page.setContent(template({ ...profile, fontBase64 }), { waitUntil: 'load' });
+    await page.setContent(template({ ...profile, serifBase64, sansBase64 }), {
+      waitUntil: 'load',
+    });
     await page.evaluate(() => document.fonts.ready);
     await mkdir(dirname(outFile), { recursive: true });
     await page.screenshot({ path: outFile });

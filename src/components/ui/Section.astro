@@ -15,12 +15,13 @@ const headingId = `${id}-heading`;
   <header class="reveal mb-10 sm:mb-14">
     {
       eyebrow && (
-        <p class="text-fluid-xs text-accent mb-3 font-mono tracking-[0.18em] uppercase">
+        <p class="text-fluid-xs text-accent mb-3 inline-flex items-center gap-2 font-mono tracking-[0.1em] uppercase">
+          <span class="bg-accent inline-block size-1.5 rounded-full" aria-hidden="true" />
           {eyebrow}
         </p>
       )
     }
-    <h2 id={headingId} class="text-fluid-2xl font-semibold">{title}</h2>
+    <h2 id={headingId} class="text-fluid-2xl font-medium">{title}</h2>
     <div class="from-accent/50 via-border-base mt-5 h-px w-full bg-gradient-to-r to-transparent">
     </div>
   </header>

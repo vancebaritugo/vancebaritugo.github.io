@@ -35,10 +35,8 @@ const title = `${profile.name} — ${profile.headline}`;
   {
     /*
     client:idle so the palette never competes with first paint — but with an
-    explicit timeout. The hero's WebGL loop runs a permanent requestAnimationFrame,
-    which can starve requestIdleCallback indefinitely on a busy or low-end
-    device; without the timeout the palette can simply never hydrate, and on
-    mobile it is the only navigation there is.
+    explicit timeout, so a busy or low-end device can't leave it un-hydrated
+    indefinitely. On mobile the palette is the only navigation there is.
   */
   }
   <CommandPalette
@@ -53,25 +51,10 @@ const title = `${profile.name} — ${profile.headline}`;
 <script>
   import { initTheme } from '../scripts/theme';
   import { initEffects, teardownEffects } from '../scripts/effects';
-  import { initHeroCanvas } from '../scripts/hero-canvas';
 
   function start() {
-    // The theme toggle and the enhancement layer are interactive, so they go
-    // in straight away.
     initTheme();
     initEffects();
-
-    // The hero canvas is purely decorative and runs a permanent animation
-    // loop, which measurably delays the command palette's hydration if it
-    // starts first. Yield to the browser so interactivity always wins the
-    // race; a decorative backdrop appearing a beat later is invisible, an
-    // unresponsive ⌘K is not.
-    const startCanvas = () => initHeroCanvas();
-    if ('requestIdleCallback' in window) {
-      requestIdleCallback(startCanvas, { timeout: 2500 });
-    } else {
-      setTimeout(startCanvas, 300);
-    }
   }
 
   start();

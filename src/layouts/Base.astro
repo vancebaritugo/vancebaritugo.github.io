@@ -42,8 +42,8 @@ const personSchema = {
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
-    <meta name="theme-color" content="#0e1018" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#211a14" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f0e4" media="(prefers-color-scheme: light)" />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -59,7 +59,14 @@ const personSchema = {
 
     <link
       rel="preload"
-      href={withBase('/fonts/inter-var.woff2')}
+      href={withBase('/fonts/fraunces-var.woff2')}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={withBase('/fonts/archivo-var.woff2')}
       as="font"
       type="font/woff2"
       crossorigin

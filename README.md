@@ -35,23 +35,24 @@ Anything marked `TODO:` is a placeholder waiting for real content.
   under `@theme inline`. Colours are semantic (`--color-text-muted`, not a
   palette step), which is what lets a single class respond to a theme swap.
 - **Interactivity is opt-in.** The only React island is the ⌘K command palette,
-  hydrated with `client:idle`. The theme toggle, scroll reveals, pointer
-  effects and smooth scrolling are small vanilla modules in `src/scripts/`.
+  hydrated with `client:idle`. The theme toggle, scroll reveals and smooth
+  scrolling are small vanilla modules in `src/scripts/`.
 
 ### Deliberate decisions worth keeping
 
 - **The theme is applied by a blocking inline script** in `src/layouts/Base.astro`,
   before first paint. Making it async or deferred reintroduces a flash of the
   wrong theme.
-- **`client:idle` carries an explicit timeout.** The hero's WebGL loop runs a
-  permanent `requestAnimationFrame`, which can starve `requestIdleCallback`
-  indefinitely — without the timeout the palette may never hydrate, and on
-  mobile the palette _is_ the navigation.
-- **The hero canvas starts on idle**, after the interactive layer. Decorative
-  animation must not delay the palette becoming usable.
-- **Everything degrades.** No WebGL, no JavaScript, or `prefers-reduced-motion`
-  each leave a complete, readable page — the CSS gradient stands in for the
-  canvas, and reveals never leave content stuck at `opacity: 0`.
+- **`client:idle` carries an explicit timeout**, so a busy or low-end device
+  can't leave the command palette un-hydrated indefinitely — on mobile the
+  palette _is_ the navigation.
+- **Everything degrades.** No JavaScript or `prefers-reduced-motion` each
+  leave a complete, readable page — reveals never leave content stuck at
+  `opacity: 0`.
+- **No gradients, no glassmorphism, one accent color.** The visual identity is
+  deliberately restrained — a warm paper/ink palette with a single accent, a
+  serif/sans/mono type system, and flat bordered cards — precisely to avoid
+  reading as a generic AI-generated template.
 - **Print headings drop their letter-spacing.** Tracked-out uppercase makes
   Chromium emit one glyph run per letter, so a heading extracts from the PDF as
   `E X P E R I E N C E`, which résumé parsers cannot read.

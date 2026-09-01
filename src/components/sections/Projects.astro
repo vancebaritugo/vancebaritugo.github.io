@@ -10,16 +10,15 @@ const projects = [...resume.projects].sort(
 );
 ---
 
-<Section id="projects" title="Projects" eyebrow="04 / Projects">
+<Section id="projects" title="Projects" eyebrow="04 · Projects">
   <div class="grid gap-5 sm:grid-cols-2">
     {
       projects.map((project) => {
         const primary = project.links.live ?? project.links.repo ?? project.links.docs;
         return (
           <article
-            data-tilt
             class:list={[
-              'tilt-card reveal surface-card relative flex flex-col p-6 sm:p-7',
+              'reveal surface-card hover:border-border-strong relative flex flex-col p-6 transition-colors duration-200 sm:p-7',
               project.featured && 'sm:col-span-2',
             ]}
           >
@@ -42,7 +41,7 @@ const projects = [...resume.projects].sort(
                 )}
               </h3>
               {project.featured && (
-                <span class="bg-accent-soft text-accent shrink-0 rounded-full px-2.5 py-1 font-mono text-[11px]">
+                <span class="bg-accent-soft text-accent shrink-0 rounded-sm px-2.5 py-1 font-mono text-[11px]">
                   Featured
                 </span>
               )}
