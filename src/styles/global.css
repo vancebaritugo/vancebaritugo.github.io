@@ -290,37 +290,21 @@
   }
 }
 
-/* View transitions (theme switch and the 60-second view).
-
-   Both use the same calm cross-fade: the incoming page fades in over the
-   outgoing one, which stays fully opaque underneath. Fading both at once makes
-   the page dip towards black halfway through (two half-transparent layers over
-   a dark backdrop), which reads as the lights flickering. A growing circle
-   used to reveal the new theme; a dark disc sweeping across a light page read
-   the same way. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-old(root) {
-  z-index: 1;
-}
-
-::view-transition-new(root) {
-  z-index: 2;
-}
-
-html.theme-fade::view-transition-new(root),
-html.brief-transition::view-transition-new(root) {
-  animation: view-fade-in 340ms var(--ease-out-soft) both;
-}
-
-@keyframes view-fade-in {
-  from {
-    opacity: 0;
-  }
+/* Theme switch. While `theme-animating` is on (about half a second), every
+   colour on the page eases to the new theme on the live page. A view
+   transition was used before; it freezes the page behind a screenshot, which
+   paused the hero animation and then made it jump. The hero shader eases its
+   own palette in step (hero-canvas.ts). */
+html.theme-animating,
+html.theme-animating *,
+html.theme-animating *::before,
+html.theme-animating *::after {
+  transition-property:
+    background-color, border-color, color, fill, stroke, box-shadow, outline-color,
+    text-decoration-color !important;
+  transition-duration: 380ms !important;
+  transition-timing-function: var(--ease-in-out-soft) !important;
+  transition-delay: 0s !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -563,15 +547,10 @@ html[data-view='brief'] .brief-hide {
   display: none !important;
 }
 
-.brief-banner {
-  display: none;
-}
-
 /* Fixed, not in the flow: a banner that pushed the page down would shift
    everything under the reader's eyes, which is exactly what this view must
-   not do. It sits just under the header instead. */
-html[data-view='brief'] .brief-banner {
-  display: block;
+   not do. It slides out from under the header. */
+.brief-banner {
   position: fixed;
   inset-inline: 0;
   top: 4rem;
@@ -579,6 +558,29 @@ html[data-view='brief'] .brief-banner {
   background-color: var(--accent);
   color: var(--accent-contrast);
   box-shadow: 0 8px 24px -12px hsl(var(--shadow-color) / 50%);
+  transform: translateY(-100%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 320ms var(--ease-out-soft),
+    opacity 240ms var(--ease-out-soft),
+    visibility 0s linear 320ms;
+}
+
+html[data-view='brief'] .brief-banner {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    transform 320ms var(--ease-out-soft),
+    opacity 240ms var(--ease-out-soft),
+    visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brief-banner {
+    transition: none;
+  }
 }
 
 html[data-view='brief'] {
@@ -586,23 +588,27 @@ html[data-view='brief'] {
 }
 
 @media (min-width: 40rem) {
-  html[data-view='brief'] .brief-banner {
+  .brief-banner {
     top: 4.5rem;
   }
 }
 
-/* The cross-fade when the view changes. The header, banner and achievement
-   counter get their own transition groups only for the duration, so they
-   hold still while the page content fades beneath them (and the theme wipe,
-   which also uses the root transition, is left untouched). */
-html.brief-transition .site-header {
-  view-transition-name: site-header;
+/* Turning the 60-second view on: what is about to go fades out in place
+   first (brief.ts then removes it in one step). Turning it off: what returns
+   fades in. Opacity only, on the live page, so nothing moves or freezes. */
+html.brief-leaving .brief-hide {
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out-soft);
 }
-html.brief-transition .achievements {
-  view-transition-name: achievements;
+
+html.brief-entering .brief-hide {
+  animation: brief-enter 380ms var(--ease-out-soft) both;
 }
-html.brief-transition .brief-banner {
-  view-transition-name: brief-banner;
+
+@keyframes brief-enter {
+  from {
+    opacity: 0;
+  }
 }
 
 /* The hero switch. Mixed in sRGB: in oklch, white has no hue, so teal mixed
