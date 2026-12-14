@@ -250,7 +250,7 @@ export default function Terminal({
         role="log"
         aria-live="polite"
         aria-label="Terminal output"
-        className="flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-1 font-mono text-[12.5px] leading-relaxed sm:text-[13px]"
+        className="flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-1 font-mono text-[13.5px] leading-relaxed sm:text-[13px]"
       >
         {entries.map((entry) => (
           <div key={entry.id} className="mb-1.5">
@@ -288,7 +288,9 @@ export default function Terminal({
             autoComplete="off"
             spellCheck={false}
             enterKeyHint="go"
-            className="text-text-base caret-accent min-w-0 flex-1 bg-transparent outline-none"
+            // 16px on phones: iOS Safari zooms the whole page into any input
+            // smaller than that, and leaves the visitor to pinch back out.
+            className="text-text-base caret-accent min-w-0 flex-1 bg-transparent text-base outline-none sm:text-[13px]"
           />
         </label>
       </div>

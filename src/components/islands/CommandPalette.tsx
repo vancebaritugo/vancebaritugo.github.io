@@ -345,6 +345,8 @@ export default function CommandPalette({ sections, email, resumeUrl, links }: Pa
     <div
       className="fixed inset-0 z-100 flex items-start justify-center px-4 pt-[12vh] sm:pt-[16vh]"
       role="presentation"
+      // Keeps the smooth-scroll layer from scrolling the page behind the dialog.
+      data-lenis-prevent
       onKeyDown={onDialogKeyDown}
     >
       <div

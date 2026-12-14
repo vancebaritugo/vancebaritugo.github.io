@@ -56,7 +56,15 @@ async function initSmoothScroll(): Promise<void> {
   // Dynamically imported so the library is never fetched on touch devices or
   // for visitors who have asked for reduced motion.
   const { default: Lenis } = await import('lenis');
-  const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
+  const lenis = new Lenis({
+    duration: 1.05,
+    smoothWheel: true,
+    // Lenis takes over every wheel event on the page by default, which means
+    // a scrollable panel (achievements, the palette list, the terminal) would
+    // scroll the page behind it instead of itself. Anything marked
+    // `data-lenis-prevent` gets native scrolling back.
+    prevent: (node) => Boolean(node.closest?.('[data-lenis-prevent]')),
+  });
 
   let frame = 0;
   const raf = (time: number) => {
