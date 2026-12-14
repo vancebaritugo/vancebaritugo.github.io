@@ -1,5 +1,5 @@
 ---
-import { resume } from '../../data/resume';
+import { resume, slugify } from '../../data/resume';
 import Section from '../ui/Section.astro';
 import Chip from '../ui/Chip.astro';
 import Icon from '../ui/Icon.astro';
@@ -10,13 +10,14 @@ const projects = [...resume.projects].sort(
 );
 ---
 
-<Section id="projects" title="Projects" eyebrow="04 / Projects">
+<Section id="projects" title="Projects" eyebrow="05 / Projects">
   <div class="grid gap-5 sm:grid-cols-2">
     {
       projects.map((project) => {
         const primary = project.links.live ?? project.links.repo ?? project.links.docs;
         return (
           <article
+            id={`proj-${slugify(project.name)}`}
             data-tilt
             class:list={[
               'tilt-card reveal surface-card relative flex flex-col p-6 sm:p-7',

@@ -1,5 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toggleTheme } from '../../scripts/theme';
+
+// The terminal (and the resume data its interpreter reads) is only fetched
+// once someone actually opens it.
+const Terminal = lazy(() => import('./Terminal'));
+
+type Mode = 'palette' | 'terminal';
 
 export type PaletteSection = { id: string; label: string };
 
@@ -16,6 +22,8 @@ type Command = {
   group: 'Navigate' | 'Actions' | 'Links';
   hint?: string;
   keywords?: string;
+  /** Run without closing the dialog (used to switch into terminal mode). */
+  stay?: boolean;
   run: () => void;
 };
 
@@ -69,6 +77,11 @@ export default function CommandPalette({ sections, email, resumeUrl, links }: Pa
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [mode, setMode] = useState<Mode>('palette');
+  const [seed, setSeed] = useState('');
+  // Which mode the next open should start in (the backtick shortcut opens
+  // straight into the terminal).
+  const pendingModeRef = useRef<Mode>('palette');
 
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -118,7 +131,38 @@ export default function CommandPalette({ sections, email, resumeUrl, links }: Pa
         label: 'Download resume (PDF)',
         group: 'Actions',
         keywords: 'cv pdf download',
-        run: () => window.open(resumeUrl, '_blank', 'noopener'),
+        run: () => {
+          document.dispatchEvent(new CustomEvent('achievement', { detail: 'paper-trail' }));
+          window.open(resumeUrl, '_blank', 'noopener');
+        },
+      },
+      {
+        id: 'action:terminal',
+        label: 'Open terminal',
+        group: 'Actions',
+        keywords: 'shell cli console bash command line hacker >',
+        hint: '> or `',
+        stay: true,
+        run: () => {
+          setSeed('');
+          setMode('terminal');
+        },
+      },
+      {
+        id: 'action:brief',
+        label: 'Toggle 60-second view',
+        group: 'Actions',
+        keywords: 'tldr summary short brief recruiter quick highlights',
+        hint: 'Highlights only',
+        run: () => document.dispatchEvent(new CustomEvent('toggle-brief-view')),
+      },
+      {
+        id: 'action:achievements',
+        label: 'Show achievements',
+        group: 'Actions',
+        keywords: 'trophy game progress secrets',
+        hint: '🏆',
+        run: () => document.dispatchEvent(new CustomEvent('open-achievements')),
       },
     ];
 
@@ -168,14 +212,16 @@ export default function CommandPalette({ sections, email, resumeUrl, links }: Pa
         setOpen((value) => !value);
         return;
       }
-      // "/" is a familiar search shortcut, but must not steal real typing.
-      if (event.key === '/' && !open) {
+      // "/" is a familiar search shortcut and "`" opens the terminal (the
+      // classic game-console key), but neither may steal real typing.
+      if ((event.key === '/' || event.key === '`') && !open) {
         const target = event.target as HTMLElement | null;
         const typing =
           target?.isContentEditable ||
           ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName ?? '');
         if (typing) return;
         event.preventDefault();
+        pendingModeRef.current = event.key === '`' ? 'terminal' : 'palette';
         setOpen(true);
       }
     };
@@ -186,8 +232,16 @@ export default function CommandPalette({ sections, email, resumeUrl, links }: Pa
   // Let any element on the page open the palette.
   useEffect(() => {
     const onOpen = () => setOpen(true);
+    const onOpenTerminal = () => {
+      pendingModeRef.current = 'terminal';
+      setOpen(true);
+    };
     document.addEventListener('open-command-palette', onOpen);
-    return () => document.removeEventListener('open-command-palette', onOpen);
+    document.addEventListener('open-terminal', onOpenTerminal);
+    return () => {
+      document.removeEventListener('open-command-palette', onOpen);
+      document.removeEventListener('open-terminal', onOpenTerminal);
+    };
   }, []);
 
   useEffect(() => {
@@ -197,8 +251,12 @@ export default function CommandPalette({ sections, email, resumeUrl, links }: Pa
       return;
     }
     restoreFocusRef.current = document.activeElement as HTMLElement | null;
+    document.dispatchEvent(new CustomEvent('achievement', { detail: 'power-user' }));
     setQuery('');
     setActiveIndex(0);
+    setSeed('');
+    setMode(pendingModeRef.current);
+    pendingModeRef.current = 'palette';
     // Focus after paint so the dialog is mounted and scroll lock has applied.
     const id = requestAnimationFrame(() => inputRef.current?.focus());
 
@@ -227,6 +285,8 @@ export default function CommandPalette({ sections, email, resumeUrl, links }: Pa
       close();
       return;
     }
+    // The terminal owns every other key (arrows are history, Tab completes).
+    if (mode === 'terminal') return;
     if (event.key === 'ArrowDown' || (event.key === 'n' && event.ctrlKey)) {
       event.preventDefault();
       setActiveIndex((index) => (results.length ? (index + 1) % results.length : 0));
@@ -253,6 +313,10 @@ export default function CommandPalette({ sections, email, resumeUrl, links }: Pa
       event.preventDefault();
       const command = results[activeIndex];
       if (!command) return;
+      if (command.stay) {
+        command.run();
+        return;
+      }
       close();
       // Run after the dialog unmounts so scroll lock is lifted before a
       // command tries to scroll the page.
@@ -292,105 +356,172 @@ export default function CommandPalette({ sections, email, resumeUrl, links }: Pa
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Command palette"
-        className="surface-card border-border-strong relative w-full max-w-xl overflow-hidden shadow-2xl motion-safe:animate-[palette-in_220ms_var(--ease-out-soft)]"
+        aria-label={mode === 'terminal' ? 'Terminal' : 'Command palette'}
+        className={`surface-card border-border-strong relative w-full overflow-hidden ${mode === 'terminal' ? 'max-w-2xl' : 'max-w-xl'} shadow-2xl motion-safe:animate-[palette-in_220ms_var(--ease-out-soft)]`}
       >
-        <div className="border-border-base flex items-center gap-3 border-b px-4">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            className="text-text-faint shrink-0"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" strokeLinecap="round" />
-          </svg>
-          <input
-            ref={inputRef}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            type="text"
-            role="combobox"
-            aria-expanded="true"
-            aria-controls="command-palette-list"
-            aria-activedescendant={activeId}
-            aria-autocomplete="list"
-            placeholder="Jump to a section, copy my email, grab the PDF…"
-            className="text-fluid-base text-text-base placeholder:text-text-faint w-full bg-transparent py-4 outline-none"
-          />
-          <kbd className="border-border-base text-text-faint hidden shrink-0 rounded border px-1.5 py-0.5 font-mono text-[11px] sm:block">
-            esc
-          </kbd>
-        </div>
+        {mode === 'terminal' ? (
+          <>
+            <div className="border-border-base bg-bg-subtle flex items-center gap-3 border-b px-4 py-2.5">
+              <span className="flex gap-1.5" aria-hidden="true">
+                <span className="size-2.5 rounded-full bg-[#ff5f57]" />
+                <span className="size-2.5 rounded-full bg-[#febc2e]" />
+                <span className="size-2.5 rounded-full bg-[#28c840]" />
+              </span>
+              <span className="text-text-faint flex-1 text-center font-mono text-[11px]">
+                vance@portfolio — sh
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('palette');
+                  requestAnimationFrame(() => inputRef.current?.focus());
+                }}
+                className="text-text-faint hover:text-text-base font-mono text-[11px]"
+              >
+                exit
+              </button>
+            </div>
+            <Suspense
+              fallback={
+                <p className="text-text-faint min-h-[18rem] px-4 py-3 font-mono text-[13px]">
+                  booting shell…
+                </p>
+              }
+            >
+              <Terminal
+                initialInput={seed}
+                resumeUrl={resumeUrl}
+                onExit={() => {
+                  setMode('palette');
+                  requestAnimationFrame(() => inputRef.current?.focus());
+                }}
+                onClose={close}
+                onNavigate={goToSection}
+              />
+            </Suspense>
+          </>
+        ) : (
+          <>
+            <div className="border-border-base flex items-center gap-3 border-b px-4">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="text-text-faint shrink-0"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+              </svg>
+              <input
+                ref={inputRef}
+                value={query}
+                onChange={(event) => {
+                  const { value } = event.target;
+                  // A leading ">" switches to the terminal, as in an editor's palette.
+                  if (value.startsWith('>')) {
+                    setSeed(value.slice(1));
+                    setMode('terminal');
+                    setQuery('');
+                    return;
+                  }
+                  setQuery(value);
+                }}
+                type="text"
+                role="combobox"
+                aria-expanded="true"
+                aria-controls="command-palette-list"
+                aria-activedescendant={activeId}
+                aria-autocomplete="list"
+                placeholder="Jump to a section, grab the PDF… or type > for a terminal"
+                className="text-fluid-base text-text-base placeholder:text-text-faint w-full bg-transparent py-4 outline-none"
+              />
+              <kbd className="border-border-base text-text-faint hidden shrink-0 rounded border px-1.5 py-0.5 font-mono text-[11px] sm:block">
+                esc
+              </kbd>
+            </div>
 
-        <ul
-          ref={listRef}
-          id="command-palette-list"
-          role="listbox"
-          aria-label="Commands"
-          className="max-h-[min(24rem,50vh)] overflow-y-auto overscroll-contain p-2"
-        >
-          {grouped.length === 0 && (
-            <li className="text-fluid-sm text-text-muted px-3 py-8 text-center">
-              No matches for “{query}”
-            </li>
-          )}
-          {grouped.map((section) => (
-            <li key={section.group}>
-              <p className="text-text-faint px-3 pt-3 pb-1.5 font-mono text-[11px] tracking-[0.14em] uppercase">
-                {section.group}
-              </p>
-              <ul role="group" aria-label={section.group}>
-                {section.items.map(({ command, index }) => {
-                  const isActive = index === activeIndex;
-                  return (
-                    <li key={command.id}>
-                      <button
-                        id={`cmd-${command.id}`}
-                        role="option"
-                        aria-selected={isActive}
-                        data-active={isActive}
-                        type="button"
-                        onMouseMove={() => setActiveIndex(index)}
-                        onClick={() => {
-                          close();
-                          requestAnimationFrame(() => command.run());
-                        }}
-                        className={`text-fluid-sm flex w-full items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-left transition-colors duration-100 ${
-                          isActive
-                            ? 'bg-accent text-accent-contrast'
-                            : 'text-text-base hover:bg-bg-subtle'
-                        }`}
-                      >
-                        <span className="truncate">{command.label}</span>
-                        {command.hint && (
-                          <span
-                            className={`shrink-0 truncate font-mono text-[11px] ${
-                              isActive ? 'opacity-80' : 'text-text-faint'
+            <ul
+              ref={listRef}
+              id="command-palette-list"
+              role="listbox"
+              aria-label="Commands"
+              className="max-h-[min(24rem,50vh)] overflow-y-auto overscroll-contain p-2"
+            >
+              {grouped.length === 0 && (
+                <li className="text-fluid-sm text-text-muted px-3 py-8 text-center">
+                  No matches for “{query}”
+                </li>
+              )}
+              {grouped.map((section) => (
+                <li key={section.group}>
+                  <p className="text-text-faint px-3 pt-3 pb-1.5 font-mono text-[11px] tracking-[0.14em] uppercase">
+                    {section.group}
+                  </p>
+                  <ul role="group" aria-label={section.group}>
+                    {section.items.map(({ command, index }) => {
+                      const isActive = index === activeIndex;
+                      return (
+                        <li key={command.id}>
+                          <button
+                            id={`cmd-${command.id}`}
+                            role="option"
+                            aria-selected={isActive}
+                            data-active={isActive}
+                            type="button"
+                            onMouseMove={() => setActiveIndex(index)}
+                            onClick={() => {
+                              if (command.stay) {
+                                command.run();
+                                return;
+                              }
+                              close();
+                              requestAnimationFrame(() => command.run());
+                            }}
+                            className={`text-fluid-sm flex w-full items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-left transition-colors duration-100 ${
+                              isActive
+                                ? 'bg-accent text-accent-contrast'
+                                : 'text-text-base hover:bg-bg-subtle'
                             }`}
                           >
-                            {command.hint}
-                          </span>
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </li>
-          ))}
-        </ul>
+                            <span className="truncate">{command.label}</span>
+                            {command.hint && (
+                              <span
+                                className={`shrink-0 truncate font-mono text-[11px] ${
+                                  isActive ? 'opacity-80' : 'text-text-faint'
+                                }`}
+                              >
+                                {command.hint}
+                              </span>
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
 
         <div
           className="border-border-base text-text-faint flex items-center justify-between border-t px-4 py-2.5 font-mono text-[11px]"
           aria-live="polite"
         >
-          <span>{copied ? 'Copied to clipboard' : hint}</span>
-          <span className="hidden sm:inline">⌘K</span>
+          <span>
+            {copied
+              ? 'Copied to clipboard'
+              : mode === 'terminal'
+                ? 'type help · tab completes · ↑↓ history'
+                : hint}
+          </span>
+          <span className="hidden sm:inline">
+            {mode === 'terminal' ? 'esc to close' : '> terminal · ⌘K'}
+          </span>
         </div>
       </div>
     </div>

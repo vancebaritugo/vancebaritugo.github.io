@@ -87,6 +87,9 @@ const personSchema = {
                 ? 'light'
                 : 'dark';
           root.dataset.theme = theme;
+          // The 60-second view must apply before paint too, or the full page
+          // flashes before collapsing.
+          root.dataset.view = localStorage.getItem('view') === 'brief' ? 'brief' : 'full';
         } catch (e) {
           root.dataset.theme = 'dark';
         }
