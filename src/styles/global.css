@@ -25,6 +25,100 @@
 }
 
 /* ---------------------------------------------------------------------------
+   Theme tokens are registered as real colours so they can be animated.
+
+   Switching theme then transitions these ~14 values once, on the root, and
+   every element follows through inheritance. The previous approach put a
+   colour transition on every element (and pseudo-element) for the duration,
+   which meant thousands of transitions to create and tick each frame; it was
+   visibly laggy, especially on phones. Browsers without @property simply
+   switch instantly.
+   --------------------------------------------------------------------------- */
+@property --bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(98.5% 0.004 265);
+}
+
+@property --bg-subtle {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(96.2% 0.006 265);
+}
+
+@property --surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(100% 0 0);
+}
+
+@property --surface-raised {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(99.2% 0.003 265);
+}
+
+@property --border {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(89% 0.008 265);
+}
+
+@property --border-strong {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(80% 0.012 265);
+}
+
+@property --text {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(21% 0.015 265);
+}
+
+@property --text-muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(46% 0.014 265);
+}
+
+@property --text-faint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(54% 0.014 265);
+}
+
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(56% 0.213 292);
+}
+
+@property --accent-hover {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(50% 0.219 292);
+}
+
+@property --accent-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(95% 0.032 292);
+}
+
+@property --accent-contrast {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(99% 0 0);
+}
+
+@property --accent-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(70% 0.145 195);
+}
+
+/* ---------------------------------------------------------------------------
    Semantic color primitives. Light is the base; dark overrides below.
    Every value is oklch so gradients and hover mixes interpolate cleanly.
    --------------------------------------------------------------------------- */
@@ -49,6 +143,17 @@
   --shadow-strength: 4%;
 
   color-scheme: light;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    transition-property:
+      --bg, --bg-subtle, --surface, --surface-raised, --border, --border-strong, --text,
+      --text-muted, --text-faint, --accent, --accent-hover, --accent-soft, --accent-contrast,
+      --accent-2;
+    transition-duration: 380ms;
+    transition-timing-function: var(--ease-in-out-soft);
+  }
 }
 
 [data-theme='dark'] {
@@ -288,23 +393,6 @@
     opacity: 1 !important;
     transform: none !important;
   }
-}
-
-/* Theme switch. While `theme-animating` is on (about half a second), every
-   colour on the page eases to the new theme on the live page. A view
-   transition was used before; it freezes the page behind a screenshot, which
-   paused the hero animation and then made it jump. The hero shader eases its
-   own palette in step (hero-canvas.ts). */
-html.theme-animating,
-html.theme-animating *,
-html.theme-animating *::before,
-html.theme-animating *::after {
-  transition-property:
-    background-color, border-color, color, fill, stroke, box-shadow, outline-color,
-    text-decoration-color !important;
-  transition-duration: 380ms !important;
-  transition-timing-function: var(--ease-in-out-soft) !important;
-  transition-delay: 0s !important;
 }
 
 /* ---------------------------------------------------------------------------
