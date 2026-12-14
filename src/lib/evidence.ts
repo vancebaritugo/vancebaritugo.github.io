@@ -10,7 +10,7 @@ import { resume, slugify } from '../data/resume';
 export type Segment = { text: string; match: boolean };
 
 export type Evidence = {
-  /** Where it was used: "Lead Full Stack Engineer · Radiant Logistics, Inc." */
+  /** Where it was used: "Lead Full Stack Engineer · Radiant Global Logistics, Inc." */
   source: string;
   href: string;
   /** The sentence that proves it, split so the matched term can be marked. */

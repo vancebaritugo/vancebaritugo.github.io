@@ -137,7 +137,7 @@ export const resume: Resume = {
       'DevOps-driven web platforms.',
     summary: [
       "Hello! I'm a Full Stack Engineer with over 6 years of experience building scalable web applications, leading engineering teams, and architecting cloud-native solutions. My journey began with embedded systems and IoT, and has evolved into specializing in modern web technologies, DevOps automation, and cloud infrastructure.",
-      "I'm passionate about solving complex technical challenges, mentoring developers, and writing clean, maintainable code. Currently, I lead a team of engineers at Radiant Global Logistics, where I architect and maintain Angular-based logistics platforms while collaborating with cross-functional teams across the Philippines and the United States.",
+      "I'm passionate about solving complex technical challenges, mentoring developers, and writing clean, maintainable code. Currently, I lead a team of engineers at Radiant Global Logistics, Inc., where I architect and maintain Angular-based logistics platforms while collaborating with cross-functional teams across the Philippines and the United States.",
       "My expertise spans the full stack—from designing RESTful APIs and GraphQL services to building responsive frontends with Angular and React. I'm deeply invested in DevOps practices, having implemented CI/CD pipelines, infrastructure as code, and automated deployments using AWS, Docker, Kubernetes, and GitHub Actions. I've also worked extensively with data engineering, building ETL pipelines with Snowflake, Apache Spark, and integrating multiple enterprise-grade APIs.",
       "Beyond professional work, I'm an avid tinkerer and lifelong learner. I build IoT projects with Raspberry Pi, experiment with home automation systems, and run a K3S Minecraft server cluster just for fun. I believe in continuous learning and contributing to open source communities.",
       'I aspire to be one of the best engineers in the technology field and to inspire and influence the people I meet along the way.',
@@ -173,7 +173,7 @@ export const resume: Resume = {
     {
       slug: 'payments-pci',
       title: 'Moving payments off legacy middleware, under a PCI deadline',
-      company: 'Radiant Logistics',
+      company: 'Radiant Global Logistics, Inc.',
       period: '2025 — Present',
       summary:
         'Led the move of payment processing onto containerized AWS services while directing ' +
@@ -199,7 +199,7 @@ export const resume: Resume = {
     {
       slug: 'onboarding',
       title: 'Cutting new-engineer ramp-up time by more than 70%',
-      company: 'Radiant Logistics',
+      company: 'Radiant Global Logistics, Inc.',
       period: '2025 — Present',
       summary:
         'Turned how the team works into wikis, developer guides and architecture docs, so new ' +
@@ -251,7 +251,7 @@ export const resume: Resume = {
 
   experience: [
     {
-      company: 'Radiant Logistics, Inc.',
+      company: 'Radiant Global Logistics, Inc.',
       role: 'Lead Full Stack Engineer',
       start: '2025-01',
       end: 'Present',
@@ -495,7 +495,7 @@ export function formatRange(start: string, end: string): string {
 }
 
 /** Section list, shared by the nav, the command palette and the skip target. */
-/** `Radiant Logistics, Inc.` -> `radiant-logistics-inc`. Used for in-page anchors. */
+/** `Radiant Global Logistics, Inc.` -> `radiant-global-logistics-inc`. Used for in-page anchors. */
 export function slugify(value: string): string {
   return value
     .toLowerCase()
