@@ -38,6 +38,22 @@ Anything marked `TODO:` is a placeholder waiting for real content.
   hydrated with `client:idle`. The theme toggle, scroll reveals, pointer
   effects and smooth scrolling are small vanilla modules in `src/scripts/`.
 
+### Recruiter-facing and game features
+
+- **Impact strip and case studies.** `highlights` and `caseStudies` in
+  `resume.ts`. Case studies must only restate what the experience bullets
+  already claim; they expand with native `<details>`, so they work without JS.
+- **Skill evidence.** `src/lib/evidence.ts` matches every skill against the
+  bullets, projects and case studies at build time. A skill with matches becomes
+  a button that opens its proof; one without stays a plain chip. Add phrases to
+  `skillAliases` when a skill is proven by different wording.
+- **60-second view.** `data-view="brief"` on `<html>`, applied before paint.
+  Anything with `.brief-hide` disappears; each role's `key` bullets survive.
+- **Achievements.** `src/data/achievements.ts` + `src/scripts/achievements.ts`.
+  Optional, localStorage-only, and nothing on the page is gated behind it. Other
+  modules unlock things by dispatching an `achievement` DOM event. The Konami
+  code (or five taps on the name) toggles `html.cheat-mode`.
+
 ### Deliberate decisions worth keeping
 
 - **The theme is applied by a blocking inline script** in `src/layouts/Base.astro`,

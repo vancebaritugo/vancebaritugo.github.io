@@ -37,6 +37,17 @@ import Icon from '../ui/Icon.astro';
     </nav>
 
     <div class="flex items-center gap-1.5">
+      <button
+        type="button"
+        data-brief-toggle
+        aria-pressed="false"
+        class="js-only border-border-base text-fluid-xs text-text-muted hover:border-border-strong hover:text-text-base aria-pressed:border-accent aria-pressed:text-accent hidden items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono transition-colors duration-150 lg:inline-flex"
+        title="Collapse the page to its highlights"
+      >
+        <Icon name="bolt" size={14} />
+        <span data-brief-short>60s view</span>
+      </button>
+
       {
         /*
         Doubles as the mobile navigation. Below `md` the section links are

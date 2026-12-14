@@ -30,6 +30,37 @@ export type Experience = {
    * than padded out — a chip list that guesses is worse than no chip list.
    */
   tech: string[];
+  /**
+   * Indices into `bullets` that survive the 60-second view. Pick the ones with
+   * a measurable result; everything else is hidden until the visitor asks.
+   */
+  key?: number[];
+};
+
+export type Highlight = {
+  /** Short and numeric — it is set large in the hero. */
+  value: string;
+  label: string;
+};
+
+/**
+ * A worked example of one piece of work: what was wrong, what was done and
+ * what changed. Every sentence here must be traceable to the experience
+ * bullets — this is evidence, not marketing copy.
+ */
+export type CaseStudy = {
+  slug: string;
+  title: string;
+  company: string;
+  period: string;
+  /** One sentence, shown before the visitor expands the card. */
+  summary: string;
+  metric: Highlight;
+  challenge: string;
+  approach: string[];
+  outcome: string[];
+  role: string;
+  tech: string[];
 };
 
 export type Project = {
@@ -78,9 +109,17 @@ export type Resume = {
     available: boolean;
     links: Link[];
   };
+  highlights: Highlight[];
+  caseStudies: CaseStudy[];
   experience: Experience[];
   projects: Project[];
   skills: SkillGroup[];
+  /**
+   * Extra phrases that count as evidence for a skill when the skill's own name
+   * never appears verbatim ("Mentoring" is proven by "Mentored engineers…").
+   * Matched as word prefixes, case-insensitively.
+   */
+  skillAliases: Record<string, string[]>;
   education: Education[];
   certifications: Certification[];
 };
@@ -120,6 +159,96 @@ export const resume: Resume = {
     ],
   },
 
+  highlights: [
+    { value: '6+', label: 'years shipping production software' },
+    { value: '70%', label: 'faster ramp-up for new engineers' },
+    { value: '200%+', label: 'build and data-pipeline speed-ups' },
+    { value: '$500K+', label: 'revenue enabled by integrations I built' },
+  ],
+
+  // TODO: Vance — these are drafted strictly from the experience bullets below.
+  // Add the details only you know: what the old setup cost, the trade-offs you
+  // weighed, what you would do differently. Keep client names out.
+  caseStudies: [
+    {
+      slug: 'payments-pci',
+      title: 'Moving payments off legacy middleware, under a PCI deadline',
+      company: 'Radiant Logistics',
+      period: '2025 — Present',
+      summary:
+        'Led the move of payment processing onto containerized AWS services while directing ' +
+        'PCI DSS SAQ A compliance for a new CyberSource checkout.',
+      metric: { value: 'SAQ A', label: 'PCI DSS compliance, delivered ahead of deadline' },
+      challenge:
+        'Payment processing ran on legacy middleware, and a new CyberSource Unified Checkout ' +
+        'integration had to meet PCI DSS SAQ A before a major industry deadline — across ' +
+        'portals the team was actively shipping.',
+      approach: [
+        'Containerized the payment services and moved them onto AWS ECS Fargate.',
+        'Designed the delivery pipeline: GitHub Actions building to Amazon ECR, with centralized logging.',
+        'Implemented a Content Security Policy and remediated sensitive data-handling findings.',
+        'Documented the audit evidence, so compliance could be shown rather than claimed.',
+      ],
+      outcome: [
+        'Compliance work delivered ahead of the industry deadline.',
+        'Payments now run on containerized, pipeline-deployed services instead of legacy middleware.',
+      ],
+      role: 'Directed the compliance effort and led the infrastructure migration.',
+      tech: ['AWS ECS Fargate', 'Amazon ECR', 'GitHub Actions', 'CyberSource', 'CSP'],
+    },
+    {
+      slug: 'onboarding',
+      title: 'Cutting new-engineer ramp-up time by more than 70%',
+      company: 'Radiant Logistics',
+      period: '2025 — Present',
+      summary:
+        'Turned how the team works into wikis, developer guides and architecture docs, so new ' +
+        'engineers could contribute sooner.',
+      metric: { value: '70%+', label: 'less time for a new engineer to ramp up' },
+      challenge:
+        'The team runs several Angular portals at once, alongside QA, UI/UX, DevOps and ' +
+        'business stakeholders spread across the Philippines and the United States. Getting a ' +
+        'new engineer productive across all of it took time.',
+      approach: [
+        'Built and maintained internal wikis and developer guides.',
+        'Wrote technical documentation for APIs, architecture decisions and deployment processes.',
+        'Paired the docs with mentoring and code reviews to raise shared code-quality standards.',
+      ],
+      outcome: [
+        'New-engineer ramp-up time cut by over 70%.',
+        'Smoother collaboration across geographically distributed teams.',
+      ],
+      role: 'Built and maintained the knowledge base as team lead.',
+      tech: ['Technical Writing', 'Knowledge Base', 'Mentoring', 'Angular'],
+    },
+    {
+      slug: 'spark-pipeline',
+      title: 'Stabilizing an undocumented big-data pipeline',
+      company: 'MediaJel',
+      period: '2021 — 2023',
+      summary:
+        'Took over a Python, Scala and Apache Spark stack with no documentation or guidance, ' +
+        'then made it faster and easier to extend.',
+      metric: { value: '200%+', label: 'big-data pipeline performance gain' },
+      challenge:
+        'The data pipeline ran on an unfamiliar Python, Scala and Apache Spark stack, with no ' +
+        'documentation and no prior guidance — while e-commerce integrations were processed ' +
+        'largely by hand.',
+      approach: [
+        'Explored and stabilized the stack from first principles.',
+        "Designed a workflow and debugging path for new Node.js and Spark jobs that fit the company's microservice architecture.",
+        'Automated e-commerce platform integrations.',
+      ],
+      outcome: [
+        'Pipeline performance improved by over 200%.',
+        'Integration processing time cut by at least 85%.',
+        'Integrations helped generate over $500,000 in revenue.',
+      ],
+      role: 'Solutions Engineer: stabilized the pipeline and automated the integrations.',
+      tech: ['Apache Spark', 'Scala', 'Python', 'Node.js'],
+    },
+  ],
+
   experience: [
     {
       company: 'Radiant Logistics, Inc.',
@@ -138,6 +267,7 @@ export const resume: Resume = {
         'Built and maintained internal wikis and developer guides, cutting new-engineer ramp-up time by over 70%.',
         'Collaborated cross-functionally with QA, UI/UX, DevOps, and business stakeholders across geographically distributed teams to translate product requirements into technical milestones.',
       ],
+      key: [1, 2, 7],
       tech: [
         'Angular',
         'TypeScript',
@@ -161,6 +291,7 @@ export const resume: Resume = {
         'Contributed as a core member of the DevOps team managing infrastructure for a leading telecommunications company in the United States.',
         'Enhanced an automation tool to drastically reduce build and deployment duration, achieving efficiency gains exceeding 200%.',
       ],
+      key: [0, 3],
       tech: [],
     },
     {
@@ -176,6 +307,7 @@ export const resume: Resume = {
         "Improved developer productivity and tech stack capability by designing a workflow and debugging path for new Node.js and Apache Spark jobs that fit the company's microservice architecture.",
         'Personally supported 100+ clients directly, translating technical issues into business solutions on live client calls.',
       ],
+      key: [0, 1, 2],
       tech: ['Python', 'Scala', 'Apache Spark', 'Node.js'],
     },
     {
@@ -189,6 +321,7 @@ export const resume: Resume = {
         'Participated in bug fixing and optimization of a critical embedded software development project for multi-function printers.',
         'Led software testing to recover a delayed project, identifying critical recovery points.',
       ],
+      key: [0],
       tech: ['AWS Lambda', 'Amazon Alexa', 'Embedded C'],
     },
     {
@@ -201,6 +334,7 @@ export const resume: Resume = {
         'Designed and integrated PLCs to operate over a secured network, expanding market reach.',
         'Developed a website enabling secure remote control of client PLCs.',
       ],
+      key: [0],
       tech: ['PLC Programming', 'Networking'],
     },
   ],
@@ -318,6 +452,16 @@ export const resume: Resume = {
     },
   ],
 
+  skillAliases: {
+    Kubernetes: ['K3s'],
+    Mentoring: ['mentor'],
+    'Technical Writing': ['technical documentation', 'developer guides'],
+    'Knowledge Base Creation': ['wiki'],
+    'System Architecture': ['architecture decisions', 'pipeline design'],
+    SDLC: ['release management', 'sprint planning'],
+    Lambda: ['AWS Lambda'],
+  },
+
   education: [
     {
       school: 'University of San Carlos',
@@ -351,8 +495,17 @@ export function formatRange(start: string, end: string): string {
 }
 
 /** Section list, shared by the nav, the command palette and the skip target. */
+/** `Radiant Logistics, Inc.` -> `radiant-logistics-inc`. Used for in-page anchors. */
+export function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 export const sections = [
   { id: 'about', label: 'About' },
+  { id: 'work', label: 'Case studies' },
   { id: 'experience', label: 'Experience' },
   { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },

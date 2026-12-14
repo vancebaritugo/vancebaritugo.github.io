@@ -118,7 +118,26 @@ export default function CommandPalette({ sections, email, resumeUrl, links }: Pa
         label: 'Download resume (PDF)',
         group: 'Actions',
         keywords: 'cv pdf download',
-        run: () => window.open(resumeUrl, '_blank', 'noopener'),
+        run: () => {
+          document.dispatchEvent(new CustomEvent('achievement', { detail: 'paper-trail' }));
+          window.open(resumeUrl, '_blank', 'noopener');
+        },
+      },
+      {
+        id: 'action:brief',
+        label: 'Toggle 60-second view',
+        group: 'Actions',
+        keywords: 'tldr summary short brief recruiter quick highlights',
+        hint: 'Highlights only',
+        run: () => document.dispatchEvent(new CustomEvent('toggle-brief-view')),
+      },
+      {
+        id: 'action:achievements',
+        label: 'Show achievements',
+        group: 'Actions',
+        keywords: 'trophy game progress secrets',
+        hint: '🏆',
+        run: () => document.dispatchEvent(new CustomEvent('open-achievements')),
       },
     ];
 
@@ -197,6 +216,7 @@ export default function CommandPalette({ sections, email, resumeUrl, links }: Pa
       return;
     }
     restoreFocusRef.current = document.activeElement as HTMLElement | null;
+    document.dispatchEvent(new CustomEvent('achievement', { detail: 'power-user' }));
     setQuery('');
     setActiveIndex(0);
     // Focus after paint so the dialog is mounted and scroll lock has applied.

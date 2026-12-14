@@ -3,7 +3,7 @@ import { resume } from '../../data/resume';
 import { withBase } from '../../lib/url';
 import Icon from '../ui/Icon.astro';
 
-const { profile } = resume;
+const { profile, highlights } = resume;
 ---
 
 <section
@@ -77,7 +77,34 @@ const { profile } = resume;
         </a>
       </div>
 
-      <div class="reveal mt-10 flex items-center gap-5">
+      {
+        /*
+        The numbers a recruiter is scanning for, in the first screen. A <dl>
+        so each figure keeps its label for screen readers and résumé parsers.
+      */
+      }
+      <dl class="reveal mt-12 grid max-w-3xl grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
+        {
+          highlights.map((item) => (
+            <div class="border-accent/40 border-l-2 pl-4">
+              <dt class="sr-only">{item.label}</dt>
+              <dd>
+                <span class="text-fluid-2xl text-text-base block font-bold tracking-tight">
+                  {item.value}
+                </span>
+                <span
+                  class="text-fluid-xs text-text-muted mt-1 block leading-snug"
+                  aria-hidden="true"
+                >
+                  {item.label}
+                </span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <div class="reveal mt-10 flex flex-wrap items-center gap-x-5 gap-y-4">
         {
           profile.links.map((link) => (
             <a
@@ -91,6 +118,18 @@ const { profile } = resume;
             </a>
           ))
         }
+
+        <span class="bg-border-strong hidden h-5 w-px sm:block" aria-hidden="true"></span>
+
+        <button
+          type="button"
+          data-brief-toggle
+          aria-pressed="false"
+          class="js-only text-fluid-sm text-text-muted hover:text-accent inline-flex items-center gap-1.5 transition-colors duration-150"
+        >
+          <Icon name="bolt" size={16} class="text-accent-2" />
+          <span data-brief-label>Short on time? Switch to the 60-second view</span>
+        </button>
       </div>
     </div>
   </div>

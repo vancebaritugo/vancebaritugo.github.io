@@ -1,0 +1,126 @@
+---
+import { achievements } from '../../data/achievements';
+import { resume } from '../../data/resume';
+import Icon from '../ui/Icon.astro';
+
+const total = achievements.length;
+---
+
+{
+  /*
+  The game layer. Entirely optional and entirely additive: it is hidden without
+  JavaScript, never covers content (it lives in the bottom corner), and nothing
+  on the page is locked behind it. Progress is kept in localStorage only.
+*/
+}
+<div class="achievements js-only" data-achievements>
+  <div
+    id="achievements-panel"
+    class="achievements-panel surface-card"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="achievements-title"
+    data-achievements-panel
+    hidden
+  >
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <p
+          id="achievements-title"
+          class="text-fluid-xs text-accent font-mono tracking-[0.16em] uppercase"
+        >
+          Achievements
+        </p>
+        <p class="text-fluid-sm text-text-muted mt-1">
+          <span data-achievements-count>0</span> of {total} unlocked
+        </p>
+      </div>
+      <button
+        type="button"
+        class="text-text-faint hover:text-text-base font-mono text-[11px]"
+        data-achievements-close
+      >
+        close ✕
+      </button>
+    </div>
+
+    <div class="bg-bg-subtle mt-3 h-1.5 overflow-hidden rounded-full" aria-hidden="true">
+      <div class="achievements-progress bg-accent h-full rounded-full" data-achievements-bar></div>
+    </div>
+
+    <div class="achievements-complete" data-achievements-complete hidden>
+      <p class="text-text-base font-semibold">100% complete. You're thorough.</p>
+      <p class="text-fluid-sm text-text-muted mt-1">
+        So am I. If that's the kind of engineer you're looking for, let's talk.
+      </p>
+      <a
+        href={`mailto:${resume.profile.email}`}
+        class="bg-accent text-accent-contrast hover:bg-accent-hover text-fluid-sm mt-3 inline-flex items-center gap-2 rounded-lg px-3 py-1.5 font-semibold"
+      >
+        <Icon name="mail" size={16} />
+        Email me
+      </a>
+    </div>
+
+    <ul class="mt-4 max-h-[min(22rem,50vh)] space-y-1 overflow-y-auto overscroll-contain pr-1">
+      {
+        achievements.map((item) => (
+          <li class="achievement" data-achievement={item.id}>
+            <span class="achievement-icon" aria-hidden="true">
+              <Icon name="trophy" size={16} class="achievement-icon-on" />
+              <Icon name="lock" size={14} class="achievement-icon-off" />
+            </span>
+            <span class="min-w-0">
+              <span class="achievement-title">
+                {item.hint ? (
+                  <>
+                    <span class="achievement-secret">???</span>
+                    <span class="achievement-revealed">{item.title}</span>
+                  </>
+                ) : (
+                  item.title
+                )}
+              </span>
+              <span class="achievement-desc">
+                {item.hint ? (
+                  <>
+                    <span class="achievement-secret">{item.hint}</span>
+                    <span class="achievement-revealed">{item.description}</span>
+                  </>
+                ) : (
+                  item.description
+                )}
+              </span>
+              <span class="sr-only" data-achievement-state>
+                , locked
+              </span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <button
+      type="button"
+      class="text-text-faint hover:text-text-base mt-3 font-mono text-[11px]"
+      data-achievements-reset
+    >
+      reset progress
+    </button>
+  </div>
+
+  <button
+    type="button"
+    class="achievements-hud"
+    aria-expanded="false"
+    aria-controls="achievements-panel"
+    data-achievements-toggle
+  >
+    <Icon name="trophy" size={16} class="text-accent" />
+    <span class="font-mono"><span data-achievements-count>0</span>/{total}</span>
+    <span class="sr-only">achievements unlocked. Show achievements.</span>
+  </button>
+
+  {/* Announced politely so a toast never interrupts a screen-reader user mid-sentence. */}
+  <div class="achievements-toasts" aria-live="polite" data-achievements-toasts></div>
+</div>

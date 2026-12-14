@@ -542,3 +542,400 @@ html.theme-wipe::view-transition-new(root) {
 .skip-link:focus-visible {
   top: 1rem;
 }
+
+/* ---------------------------------------------------------------------------
+   JS-only affordances. Hidden until the blocking script adds `.js`, so a
+   visitor without JavaScript never sees a button that does nothing.
+   --------------------------------------------------------------------------- */
+html:not(.js) .js-only {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------------------
+   60-second view. `data-view` is set before paint in Base.astro; the hiding is
+   pure CSS so it applies on the very first frame.
+   --------------------------------------------------------------------------- */
+html[data-view='brief'] .brief-hide {
+  display: none !important;
+}
+
+.brief-banner {
+  display: none;
+}
+
+html[data-view='brief'] .brief-banner {
+  display: block;
+  position: sticky;
+  top: 4rem;
+  z-index: 40;
+  margin-top: 4rem;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+@media (min-width: 40rem) {
+  html[data-view='brief'] .brief-banner {
+    top: 4.5rem;
+    margin-top: 4.5rem;
+  }
+}
+
+/* The banner takes the header's place at the top, so the hero no longer needs
+   to reserve that space. */
+html[data-view='brief'] #hero {
+  min-height: auto;
+}
+
+@media print {
+  .brief-banner,
+  .achievements {
+    display: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Case studies
+   --------------------------------------------------------------------------- */
+.case-card {
+  transition:
+    border-color var(--duration-base) var(--ease-out-soft),
+    box-shadow var(--duration-base) var(--ease-out-soft);
+}
+
+.case-card:has(details[open]),
+.case-card:hover {
+  border-color: color-mix(in oklch, var(--accent) 40%, var(--border));
+}
+
+.case-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.case-chevron {
+  transition: transform var(--duration-base) var(--ease-out-soft);
+}
+
+.case-details[open] .case-chevron {
+  transform: rotate(180deg);
+}
+
+.case-details .case-close-label,
+.case-details[open] .case-open-label {
+  display: none;
+}
+
+.case-details[open] .case-close-label {
+  display: inline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .case-details[open] > div {
+    animation: reveal-in var(--duration-slow) var(--ease-out-soft) both;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Skill evidence
+   --------------------------------------------------------------------------- */
+.skill-proof-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--accent-2);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent-2) 22%, transparent);
+}
+
+.skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, var(--accent-2) 45%, var(--border));
+  background-color: var(--bg-subtle);
+  padding: 0.25rem 0.35rem 0.25rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-fluid-xs);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-out-soft),
+    background-color var(--duration-fast) var(--ease-out-soft),
+    color var(--duration-fast) var(--ease-out-soft);
+}
+
+.skill-chip:hover {
+  border-color: var(--accent-2);
+}
+
+.skill-chip[aria-expanded='true'] {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.skill-chip[aria-expanded='true'] .skill-proof-dot {
+  background-color: var(--accent-contrast);
+  box-shadow: none;
+}
+
+.skill-count {
+  display: inline-flex;
+  min-width: 1.25rem;
+  justify-content: center;
+  border-radius: 999px;
+  background-color: color-mix(in oklch, var(--accent-2) 18%, transparent);
+  padding: 0 0.35rem;
+  font-size: 0.7rem;
+  line-height: 1.25rem;
+}
+
+.skill-chip[aria-expanded='true'] .skill-count {
+  background-color: color-mix(in oklch, var(--accent-contrast) 22%, transparent);
+}
+
+html:not(.js) .skill-count,
+html:not(.js) .skill-chip .skill-proof-dot {
+  display: none;
+}
+
+.skill-proof {
+  border-color: color-mix(in oklch, var(--accent) 45%, var(--border));
+}
+
+.skill-proof mark {
+  background-color: color-mix(in oklch, var(--accent-2) 26%, transparent);
+  color: var(--text);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skill-proof:not([hidden]) {
+    animation: palette-in var(--duration-base) var(--ease-out-soft) both;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Achievements
+   --------------------------------------------------------------------------- */
+.achievements {
+  position: fixed;
+  right: clamp(0.75rem, 2vw, 1.5rem);
+  bottom: clamp(0.75rem, 2vw, 1.5rem);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+.achievements > * {
+  pointer-events: auto;
+}
+
+.achievements-hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background-color: color-mix(in oklch, var(--surface) 88%, transparent);
+  backdrop-filter: blur(10px);
+  padding: 0.45rem 0.85rem;
+  font-size: var(--text-fluid-xs);
+  color: var(--text-muted);
+  box-shadow: 0 8px 24px -12px hsl(var(--shadow-color) / 40%);
+  transition:
+    border-color var(--duration-fast) var(--ease-out-soft),
+    color var(--duration-fast) var(--ease-out-soft);
+}
+
+.achievements-hud:hover,
+.achievements-hud[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.achievements-hud.is-complete {
+  border-color: var(--accent-2);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .achievements-hud.is-bumped {
+    animation: hud-bump 520ms var(--ease-spring);
+  }
+}
+
+@keyframes hud-bump {
+  40% {
+    transform: scale(1.14);
+  }
+}
+
+.achievements-panel {
+  width: min(22rem, calc(100vw - 1.5rem));
+  padding: 1.1rem 1.1rem 0.9rem;
+  border-color: var(--border-strong);
+  box-shadow: 0 24px 60px -24px hsl(var(--shadow-color) / 55%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .achievements-panel:not([hidden]) {
+    animation: palette-in 220ms var(--ease-out-soft) both;
+  }
+}
+
+.achievements-progress {
+  width: 0;
+  transition: width var(--duration-slow) var(--ease-out-soft);
+}
+
+.achievements-complete {
+  margin-top: 0.9rem;
+  border-radius: 0.75rem;
+  padding: 0.85rem;
+  background: linear-gradient(
+    120deg,
+    color-mix(in oklch, var(--accent) 18%, transparent),
+    color-mix(in oklch, var(--accent-2) 18%, transparent)
+  );
+}
+
+.achievement {
+  display: flex;
+  gap: 0.7rem;
+  border-radius: 0.6rem;
+  padding: 0.5rem;
+}
+
+.achievement-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 999px;
+  border: 1px dashed var(--border-strong);
+  color: var(--text-faint);
+}
+
+.achievement-title {
+  display: block;
+  font-size: var(--text-fluid-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.achievement-desc {
+  display: block;
+  font-size: var(--text-fluid-xs);
+  color: var(--text-faint);
+  line-height: 1.45;
+}
+
+.achievement-icon-on,
+.achievement-revealed,
+.achievement.is-unlocked .achievement-icon-off,
+.achievement.is-unlocked .achievement-secret {
+  display: none;
+}
+
+.achievement.is-unlocked .achievement-icon-on {
+  display: block;
+}
+
+.achievement.is-unlocked .achievement-revealed {
+  display: inline;
+}
+
+.achievement.is-unlocked .achievement-icon {
+  border-style: solid;
+  border-color: transparent;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.achievement.is-unlocked .achievement-title {
+  color: var(--text);
+}
+
+.achievement.is-unlocked .achievement-desc {
+  color: var(--text-muted);
+}
+
+.achievements-toasts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.achievement-toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: min(22rem, calc(100vw - 1.5rem));
+  padding: 0.7rem 0.95rem;
+  border-color: color-mix(in oklch, var(--accent) 50%, var(--border));
+  font-size: var(--text-fluid-xs);
+  color: var(--text-muted);
+  box-shadow: 0 18px 40px -18px color-mix(in oklch, var(--accent) 60%, transparent);
+  transition:
+    opacity 300ms var(--ease-out-soft),
+    transform 300ms var(--ease-out-soft);
+}
+
+.achievement-toast strong {
+  display: block;
+  font-size: var(--text-fluid-sm);
+  color: var(--text);
+}
+
+.achievement-toast-icon {
+  font-size: 1.25rem;
+}
+
+.achievement-toast.is-leaving {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .achievement-toast {
+    animation: toast-in 420ms var(--ease-spring) both;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Cheat mode (Konami code). Swaps the accent family to a retro amber/green;
+   every component already reads the semantic tokens, so this is the whole
+   implementation.
+   --------------------------------------------------------------------------- */
+html.cheat-mode {
+  --accent: oklch(80% 0.16 75);
+  --accent-hover: oklch(85% 0.15 75);
+  --accent-soft: oklch(30% 0.06 75);
+  --accent-contrast: oklch(18% 0.03 75);
+  --accent-2: oklch(82% 0.19 145);
+  --webgl-c1: 0.98 0.68 0.18;
+  --webgl-c2: 0.35 0.9 0.45;
+}
+
+html.cheat-mode[data-theme='light'] {
+  --accent: oklch(58% 0.15 65);
+  --accent-hover: oklch(52% 0.15 65);
+  --accent-soft: oklch(95% 0.04 75);
+  --accent-contrast: oklch(99% 0 0);
+  --accent-2: oklch(58% 0.16 145);
+}

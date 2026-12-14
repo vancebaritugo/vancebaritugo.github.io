@@ -13,7 +13,11 @@ const [education] = resume.education;
 <Section id="about" title="About" eyebrow="01 / About">
   <div class="grid gap-10 md:grid-cols-[1.6fr_1fr] md:gap-16">
     <div class="reveal text-fluid-lg text-text-muted space-y-5">
-      {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      {
+        paragraphs.map((paragraph, index) => (
+          <p class:list={[index > 0 && 'brief-hide']}>{paragraph}</p>
+        ))
+      }
     </div>
 
     <aside class="reveal">

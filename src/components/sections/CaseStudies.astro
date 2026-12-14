@@ -1,0 +1,103 @@
+---
+import { resume } from '../../data/resume';
+import Section from '../ui/Section.astro';
+import Chip from '../ui/Chip.astro';
+import Icon from '../ui/Icon.astro';
+---
+
+<Section id="work" title="Case studies" eyebrow="02 / Selected work">
+  <p class="reveal text-fluid-lg text-text-muted -mt-4 mb-10 max-w-2xl">
+    Three problems worth reading about: what was wrong, what I did, and what changed.
+  </p>
+
+  <ol class="space-y-5">
+    {
+      resume.caseStudies.map((study, index) => (
+        <li id={`case-${study.slug}`} class="reveal">
+          <article class="case-card surface-card overflow-hidden">
+            <div class="grid gap-6 p-6 sm:p-8 md:grid-cols-[13rem_1fr] md:gap-10">
+              {/* The headline number leads; it is what earns the click. */}
+              <div class="md:border-border-base md:border-r md:pr-8">
+                <p class="text-fluid-xs text-text-faint font-mono">
+                  {String(index + 1).padStart(2, '0')} · {study.company}
+                </p>
+                <p class="text-fluid-3xl text-gradient mt-3 font-bold tracking-tight">
+                  {study.metric.value}
+                </p>
+                <p class="text-fluid-sm text-text-muted mt-1 leading-snug">{study.metric.label}</p>
+              </div>
+
+              <div>
+                <h3 class="text-fluid-xl text-text-base font-semibold">{study.title}</h3>
+                <p class="text-fluid-xs text-text-faint mt-2 font-mono">{study.period}</p>
+                <p class="text-text-muted mt-3">{study.summary}</p>
+
+                <ul class="mt-5 flex flex-wrap gap-2" aria-label={`${study.title}: tech`}>
+                  {study.tech.map((item) => (
+                    <li>
+                      <Chip>{item}</Chip>
+                    </li>
+                  ))}
+                </ul>
+
+                {/*
+                  Native <details>: expands with no JavaScript, is announced as
+                  a disclosure by screen readers, and is searchable with ⌘F in
+                  Chromium even while closed.
+                */}
+                <details class="case-details brief-hide mt-6" data-case-study={study.slug}>
+                  <summary class="text-fluid-sm text-accent hover:text-accent-hover inline-flex cursor-pointer list-none items-center gap-1.5 font-semibold">
+                    <span class="case-open-label">Read the case study</span>
+                    <span class="case-close-label">Hide the case study</span>
+                    <Icon name="chevron" size={18} class="case-chevron" />
+                  </summary>
+
+                  <div class="border-border-base mt-6 grid gap-8 border-t pt-6 lg:grid-cols-3">
+                    <section>
+                      <h4 class="text-fluid-xs text-accent font-mono tracking-[0.16em] uppercase">
+                        The challenge
+                      </h4>
+                      <p class="text-text-muted mt-3">{study.challenge}</p>
+                    </section>
+                    <section>
+                      <h4 class="text-fluid-xs text-accent font-mono tracking-[0.16em] uppercase">
+                        What I did
+                      </h4>
+                      <ul class="mt-3 space-y-2.5">
+                        {study.approach.map((step) => (
+                          <li class="text-text-muted flex gap-3">
+                            <span
+                              class="bg-accent/70 mt-2.5 size-1 shrink-0 rounded-full"
+                              aria-hidden="true"
+                            />
+                            <span>{step}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                    <section>
+                      <h4 class="text-fluid-xs text-accent font-mono tracking-[0.16em] uppercase">
+                        The result
+                      </h4>
+                      <ul class="mt-3 space-y-2.5">
+                        {study.outcome.map((result) => (
+                          <li class="text-text-base flex gap-3">
+                            <Icon name="check" size={18} class="text-accent-2 mt-1 shrink-0" />
+                            <span>{result}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <p class="text-fluid-sm text-text-faint mt-5">
+                        <span class="text-text-muted font-semibold">My role:</span> {study.role}
+                      </p>
+                    </section>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </article>
+        </li>
+      ))
+    }
+  </ol>
+</Section>

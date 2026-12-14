@@ -206,13 +206,16 @@ export function initHeroCanvas(): void {
   };
   window.addEventListener('pointermove', onPointerMove, { passive: true });
 
-  document.addEventListener('themechange', () => {
+  const repaint = () => {
     const next = readPalette();
     program.uniforms.uColor1.value = next.c1;
     program.uniforms.uColor2.value = next.c2;
     program.uniforms.uColor3.value = next.c3;
     program.uniforms.uAlpha.value = next.alpha;
-  });
+  };
+  document.addEventListener('themechange', repaint);
+  // Fired by the cheat-code easter egg, which swaps the accent palette.
+  document.addEventListener('accentchange', repaint);
 
   // Three independent reasons to stop drawing: scrolled out of view, tab
   // hidden, or the visitor switched on reduced motion mid-session.

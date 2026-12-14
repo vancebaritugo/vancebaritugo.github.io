@@ -1,10 +1,10 @@
 ---
-import { resume, formatRange } from '../../data/resume';
+import { resume, formatRange, slugify } from '../../data/resume';
 import Section from '../ui/Section.astro';
 import Chip from '../ui/Chip.astro';
 ---
 
-<Section id="experience" title="Experience" eyebrow="02 / Experience">
+<Section id="experience" title="Experience" eyebrow="03 / Experience">
   <ol class="relative space-y-10 sm:space-y-12">
     {/* The spine sits behind the markers and animates in on scroll. */}
     <div
@@ -15,7 +15,7 @@ import Chip from '../ui/Chip.astro';
 
     {
       resume.experience.map((job) => (
-        <li class="reveal relative pl-8 sm:pl-10">
+        <li id={`exp-${slugify(job.company)}`} class="reveal relative pl-8 sm:pl-10">
           <span
             class="border-accent bg-bg absolute top-1.5 left-0 flex size-[15px] items-center justify-center rounded-full border-2 sm:size-[19px]"
             aria-hidden="true"
@@ -41,8 +41,14 @@ import Chip from '../ui/Chip.astro';
           {job.summary && <p class="text-text-muted mt-3">{job.summary}</p>}
 
           <ul class="mt-4 space-y-2.5">
-            {job.bullets.map((bullet) => (
-              <li class="text-text-muted flex gap-3">
+            {job.bullets.map((bullet, index) => (
+              <li
+                class:list={[
+                  'text-text-muted flex gap-3',
+                  // Outside the 60-second view's key bullets: hidden in brief mode.
+                  !(job.key ?? [0, 1]).includes(index) && 'brief-hide',
+                ]}
+              >
                 <span class="bg-accent/70 mt-2.5 size-1 shrink-0 rounded-full" aria-hidden="true" />
                 <span>{bullet}</span>
               </li>

@@ -1,25 +1,118 @@
 ---
-import { resume } from '../../data/resume';
+import { resume, slugify } from '../../data/resume';
+import { evidenceFor } from '../../lib/evidence';
 import Section from '../ui/Section.astro';
 import Chip from '../ui/Chip.astro';
+import Icon from '../ui/Icon.astro';
+
+// Matched once at build time. A skill with evidence renders as a button that
+// opens its proof; one without stays a plain chip — no count, no pretending.
+const groups = resume.skills.map((group) => ({
+  ...group,
+  items: group.items.map((name) => ({
+    name,
+    id: `skill-${slugify(name)}`,
+    evidence: evidenceFor(name),
+  })),
+}));
 ---
 
-<Section id="skills" title="Skills" eyebrow="03 / Skills">
-  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+<Section id="skills" title="Skills" eyebrow="04 / Skills">
+  <p class="reveal js-only text-fluid-lg text-text-muted -mt-4 mb-10 max-w-2xl">
+    Don't take the list on trust. Skills marked
+    <span class="skill-proof-dot mx-1 align-middle" aria-hidden="true"></span> have receipts. Click one
+    to see exactly where I used it.
+  </p>
+
+  {
+    /*
+    Dense auto-flow is what lets a skill's evidence open as a full-width row
+    directly under the row holding its card: the panel follows its card in the
+    DOM (so reading order stays right), spans every column, and the cards after
+    it back-fill the row above instead of being pushed below it.
+  */
+  }
+  <div class="grid grid-flow-row-dense gap-5 sm:grid-cols-2 lg:grid-cols-3">
     {
-      resume.skills.map((group) => (
-        <div class="reveal surface-card p-6">
-          <h3 class="text-fluid-xs text-accent font-mono tracking-[0.16em] uppercase">
-            {group.group}
-          </h3>
-          <ul class="mt-4 flex flex-wrap gap-2">
-            {group.items.map((item) => (
-              <li>
-                <Chip>{item}</Chip>
-              </li>
+      groups.map((group) => (
+        <>
+          <div class="reveal surface-card p-6" data-skill-group>
+            <h3 class="text-fluid-xs text-accent font-mono tracking-[0.16em] uppercase">
+              {group.group}
+            </h3>
+            <ul class="mt-4 flex flex-wrap gap-2">
+              {group.items.map((item) => (
+                <li>
+                  {item.evidence.length > 0 ? (
+                    <button
+                      type="button"
+                      class="skill-chip"
+                      data-skill-chip={item.id}
+                      aria-expanded="false"
+                      aria-controls={`${item.id}-proof`}
+                    >
+                      <span class="skill-proof-dot" aria-hidden="true" />
+                      {item.name}
+                      <span class="skill-count">
+                        <span class="sr-only">, used in </span>
+                        {item.evidence.length}
+                        <span class="sr-only"> places</span>
+                      </span>
+                    </button>
+                  ) : (
+                    <Chip>{item.name}</Chip>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {group.items
+            .filter((item) => item.evidence.length > 0)
+            .map((item) => (
+              <div
+                id={`${item.id}-proof`}
+                class="skill-proof surface-card col-span-full p-6"
+                data-skill-proof={item.id}
+                role="region"
+                aria-label={`Where I used ${item.name}`}
+                hidden
+              >
+                <div class="flex items-center justify-between gap-3">
+                  <p class="text-fluid-xs text-accent font-mono tracking-[0.16em] uppercase">
+                    Where I used {item.name.replace(/\s*\(.*\)$/, '')}
+                  </p>
+                  <button
+                    type="button"
+                    class="text-text-faint hover:text-text-base text-fluid-xs font-mono"
+                    data-skill-close
+                  >
+                    close ✕
+                  </button>
+                </div>
+                <ul class="mt-4 grid gap-x-8 gap-y-5 md:grid-cols-2 lg:grid-cols-3">
+                  {item.evidence.map((entry) => (
+                    <li>
+                      <a
+                        href={entry.href}
+                        class="text-fluid-sm text-text-base hover:text-accent inline-flex items-start gap-1 font-semibold transition-colors duration-150"
+                      >
+                        <span>{entry.source}</span>
+                        <Icon name="arrow" size={14} class="mt-1 shrink-0" />
+                      </a>
+                      <p class="text-fluid-sm text-text-muted mt-1">
+                        {entry.snippet
+                          ? entry.snippet.map((part) =>
+                              part.match ? <mark>{part.text}</mark> : part.text,
+                            )
+                          : 'Part of the tech stack for this work.'}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
-        </div>
+        </>
       ))
     }
   </div>
