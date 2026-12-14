@@ -79,6 +79,38 @@ const { profile, highlights } = resume;
 
       {
         /*
+        A real switch, sitting with the primary actions, so a recruiter who is
+        short on time sees it in the first screen. role="switch" makes screen
+        readers announce it as on/off rather than as a vague button.
+      */
+      }
+      <div class="reveal js-only mt-5">
+        <button
+          type="button"
+          role="switch"
+          aria-checked="false"
+          data-brief-toggle
+          class="brief-switch"
+        >
+          <span class="brief-switch-icon" aria-hidden="true">
+            <Icon name="bolt" size={18} />
+          </span>
+          <span class="min-w-0 text-left">
+            <span class="brief-switch-title" data-brief-label
+              >Short on time? Read the 60-second version</span
+            >
+            <span class="brief-switch-sub" data-brief-sub
+              >Just the results, in about a minute. Switch back any time.</span
+            >
+          </span>
+          <span class="brief-switch-track" aria-hidden="true">
+            <span class="brief-switch-thumb"></span>
+          </span>
+        </button>
+      </div>
+
+      {
+        /*
         The numbers a recruiter is scanning for, in the first screen. A <dl>
         so each figure keeps its label for screen readers and résumé parsers.
       */
@@ -118,18 +150,6 @@ const { profile, highlights } = resume;
             </a>
           ))
         }
-
-        <span class="bg-border-strong hidden h-5 w-px sm:block" aria-hidden="true"></span>
-
-        <button
-          type="button"
-          data-brief-toggle
-          aria-pressed="false"
-          class="js-only text-fluid-sm text-text-muted hover:text-accent inline-flex items-center gap-1.5 transition-colors duration-150"
-        >
-          <Icon name="bolt" size={16} class="text-accent-2" />
-          <span data-brief-label>Short on time? Switch to the 60-second view</span>
-        </button>
       </div>
     </div>
   </div>

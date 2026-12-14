@@ -62,7 +62,10 @@ const total = achievements.length;
       </a>
     </div>
 
-    <ul class="mt-4 max-h-[min(22rem,50vh)] space-y-1 overflow-y-auto overscroll-contain pr-1">
+    <ul
+      data-lenis-prevent
+      class="mt-4 max-h-[min(22rem,50vh)] space-y-1 overflow-y-auto overscroll-contain pr-1"
+    >
       {
         achievements.map((item) => (
           <li class="achievement" data-achievement={item.id}>
