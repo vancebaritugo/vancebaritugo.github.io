@@ -34,6 +34,11 @@ export const achievements: Achievement[] = [
     description: 'Switched to the 60-second view.',
   },
   { id: 'power-user', title: 'Power user', description: 'Opened the command palette (⌘K).' },
+  {
+    id: 'root-access',
+    title: 'Root access',
+    description: 'Ran a command in the terminal (type > in ⌘K, or press `).',
+  },
   { id: 'night-shift', title: 'Night shift', description: 'Switched the theme.' },
   { id: 'paper-trail', title: 'Paper trail', description: 'Downloaded the resume.' },
   {

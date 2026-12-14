@@ -54,6 +54,12 @@ Anything marked `TODO:` is a placeholder waiting for real content.
   modules unlock things by dispatching an `achievement` DOM event. The Konami
   code (or five taps on the name) toggles `html.cheat-mode`.
 
+- **Terminal mode.** Type `>` in the ⌘K palette, or press `` ` `` anywhere.
+  `src/lib/terminal.ts` is a pure interpreter over a virtual filesystem built
+  from `resume.ts` (`ls`, `cat`, `grep`, `open`…), returning output plus side
+  effects; `Terminal.tsx` only renders them, and is lazy-loaded so the palette
+  stays light. Add a command by adding an entry to `commands`.
+
 ### Deliberate decisions worth keeping
 
 - **The theme is applied by a blocking inline script** in `src/layouts/Base.astro`,
