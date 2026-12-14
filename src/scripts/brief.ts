@@ -9,8 +9,8 @@
  *
  * - the reader's place is kept: whatever was under their eyes stays there,
  *   instead of the page jumping as content above it collapses;
- * - the change cross-fades with a view transition where supported, and is
- *   instant under reduced motion.
+ * - what disappears fades out and what returns fades in, on the live page,
+ *   and it is instant under reduced motion.
  */
 const STORAGE_KEY = 'view';
 
@@ -56,12 +56,27 @@ function pickAnchor(trigger: Element | null): Element | null {
   );
 }
 
+const LEAVE_MS = 200;
+const ENTER_MS = 380;
+let pending = 0;
+let entering = 0;
+
+/**
+ * Flip the view. Everything stays live (no view transition: those freeze the
+ * page behind a screenshot, which paused the hero animation and then made it
+ * jump). Instead:
+ *
+ * - turning ON: the content that is about to go fades out in place, then is
+ *   removed in one step;
+ * - turning OFF: the content comes back and fades in;
+ * - either way the reader's place is held, so the page never lurches.
+ */
 export function setBrief(on: boolean, trigger: Element | null = null): void {
   const root = document.documentElement;
   const anchor = pickAnchor(trigger);
-  const before = anchor?.getBoundingClientRect().top ?? 0;
 
-  const update = () => {
+  const commit = () => {
+    const before = anchor?.getBoundingClientRect().top ?? 0;
     root.dataset.view = on ? 'brief' : 'full';
     try {
       localStorage.setItem(STORAGE_KEY, on ? 'brief' : 'full');
@@ -76,13 +91,39 @@ export function setBrief(on: boolean, trigger: Element | null = null): void {
     }
   };
 
-  const startViewTransition = document.startViewTransition?.bind(document);
-  if (!startViewTransition || reducedMotion()) {
-    update();
+  window.clearTimeout(pending);
+  window.clearTimeout(entering);
+  root.classList.remove('brief-leaving', 'brief-entering');
+
+  if (reducedMotion()) {
+    commit();
+  } else if (on) {
+    root.classList.add('brief-leaving');
+    // Collapse only once the fade-out has actually finished. A fixed timer
+    // alone can fire before a slow device has painted the fade at all, so it
+    // stays only as a fallback in case no transition runs (nothing to hide).
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      window.clearTimeout(pending);
+      commit();
+      root.classList.remove('brief-leaving');
+    };
+    pending = window.setTimeout(finish, LEAVE_MS + 400);
+    requestAnimationFrame(() => {
+      const fading = Array.from(document.querySelectorAll('.brief-hide'))
+        .flatMap((el) => el.getAnimations())
+        .filter((animation) => animation.playState === 'running');
+      if (!fading.length) return finish();
+      void Promise.all(fading.map((animation) => animation.finished.catch(() => undefined))).then(
+        finish,
+      );
+    });
   } else {
-    root.classList.add('brief-transition');
-    const transition = startViewTransition(update);
-    void transition.finished.finally(() => root.classList.remove('brief-transition'));
+    commit();
+    root.classList.add('brief-entering');
+    entering = window.setTimeout(() => root.classList.remove('brief-entering'), ENTER_MS);
   }
 
   if (on) document.dispatchEvent(new CustomEvent('achievement', { detail: 'speed-runner' }));

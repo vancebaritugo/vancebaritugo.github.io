@@ -206,12 +206,44 @@ export function initHeroCanvas(): void {
   };
   window.addEventListener('pointermove', onPointerMove, { passive: true });
 
+  // Theme and accent changes are eased in the render loop rather than
+  // snapped: an instant swap of the field's colours and opacity reads as the
+  // lights flickering, and it would also happen out of step with the page's
+  // own colour transition. The field keeps animating throughout.
+  const PALETTE_FADE_MS = 420;
+  const u = program.uniforms;
+  let fadeFrom = {
+    c1: u.uColor1.value.clone(),
+    c2: u.uColor2.value.clone(),
+    c3: u.uColor3.value.clone(),
+    alpha: u.uAlpha.value as number,
+  };
+  let fadeTo = readPalette();
+  let fadeStart = -Infinity;
+
+  const blendPalette = (now: number) => {
+    const k = Math.min(Math.max((now - fadeStart) / PALETTE_FADE_MS, 0), 1);
+    const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; // ease-in-out
+    const mixInto = (out: Vec3, a: Vec3, b: Vec3) =>
+      out.set(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e);
+    mixInto(u.uColor1.value, fadeFrom.c1, fadeTo.c1);
+    mixInto(u.uColor2.value, fadeFrom.c2, fadeTo.c2);
+    mixInto(u.uColor3.value, fadeFrom.c3, fadeTo.c3);
+    u.uAlpha.value = fadeFrom.alpha + (fadeTo.alpha - fadeFrom.alpha) * e;
+  };
+
   const repaint = () => {
-    const next = readPalette();
-    program.uniforms.uColor1.value = next.c1;
-    program.uniforms.uColor2.value = next.c2;
-    program.uniforms.uColor3.value = next.c3;
-    program.uniforms.uAlpha.value = next.alpha;
+    // Start from what is on screen now, so a second toggle mid-fade is smooth.
+    fadeFrom = {
+      c1: u.uColor1.value.clone(),
+      c2: u.uColor2.value.clone(),
+      c3: u.uColor3.value.clone(),
+      alpha: u.uAlpha.value as number,
+    };
+    fadeTo = readPalette();
+    fadeStart = performance.now();
+    // Not drawing (off-screen or hidden tab): settle at once.
+    if (!frame) blendPalette(Infinity);
   };
   document.addEventListener('themechange', repaint);
   // Fired by the cheat-code easter egg, which swaps the accent palette.
@@ -235,6 +267,7 @@ export function initHeroCanvas(): void {
     mouse.x += (target.x - mouse.x) * 0.045;
     mouse.y += (target.y - mouse.y) * 0.045;
     program.uniforms.uTime.value = elapsed;
+    blendPalette(now);
     renderer.render({ scene: mesh });
   };
 

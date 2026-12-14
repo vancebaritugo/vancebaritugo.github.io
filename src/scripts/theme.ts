@@ -24,23 +24,28 @@ function apply(theme: Theme): void {
   document.dispatchEvent(new CustomEvent('themechange', { detail: { theme } }));
 }
 
+let settleTimer = 0;
+
+/**
+ * Switch theme by letting the live page's colours transition, not by
+ * cross-fading screenshots: a view transition freezes everything behind a
+ * still image for its duration, so the animated hero visibly paused and then
+ * jumped. Here every colour eases while the page keeps moving, and the hero
+ * shader eases its own palette in step (see hero-canvas.ts).
+ */
 export function toggleTheme(): void {
   const next: Theme = current() === 'dark' ? 'light' : 'dark';
   const root = document.documentElement;
 
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Captured into a local so the narrowing survives to the call site below.
-  const startViewTransition = document.startViewTransition?.bind(document);
-
-  if (!startViewTransition || reduced) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     apply(next);
     return;
   }
 
-  // A soft cross-fade between themes (styled in global.css as `theme-fade`).
-  root.classList.add('theme-fade');
-  const transition = startViewTransition(() => apply(next));
-  void transition.finished.finally(() => root.classList.remove('theme-fade'));
+  root.classList.add('theme-animating');
+  apply(next);
+  window.clearTimeout(settleTimer);
+  settleTimer = window.setTimeout(() => root.classList.remove('theme-animating'), 480);
 }
 
 export function initTheme(): void {
