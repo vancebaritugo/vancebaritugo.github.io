@@ -11,7 +11,8 @@ const groups = resume.skills.map((group) => ({
   ...group,
   items: group.items.map((name) => ({
     name,
-    id: `skill-${slugify(name)}`,
+    // `#` and `+` would otherwise vanish, giving C, C# and C++ the same id.
+    id: `skill-${slugify(name.replace(/#/g, ' sharp').replace(/\+/g, ' plus'))}`,
     evidence: evidenceFor(name),
   })),
 }));

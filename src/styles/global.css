@@ -290,8 +290,14 @@
   }
 }
 
-/* View-transition theme wipe. The pseudo-elements are stacked so the incoming
-   theme is revealed by a growing circle rather than cross-faded. */
+/* View transitions (theme switch and the 60-second view).
+
+   Both use the same calm cross-fade: the incoming page fades in over the
+   outgoing one, which stays fully opaque underneath. Fading both at once makes
+   the page dip towards black halfway through (two half-transparent layers over
+   a dark backdrop), which reads as the lights flickering. A growing circle
+   used to reveal the new theme; a dark disc sweeping across a light page read
+   the same way. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -306,16 +312,14 @@
   z-index: 2;
 }
 
-html.theme-wipe::view-transition-new(root) {
-  animation: theme-wipe 520ms var(--ease-out-soft) both;
+html.theme-fade::view-transition-new(root),
+html.brief-transition::view-transition-new(root) {
+  animation: view-fade-in 340ms var(--ease-out-soft) both;
 }
 
-@keyframes theme-wipe {
+@keyframes view-fade-in {
   from {
-    clip-path: circle(0% at var(--wipe-x, 50%) var(--wipe-y, 50%));
-  }
-  to {
-    clip-path: circle(150% at var(--wipe-x, 50%) var(--wipe-y, 50%));
+    opacity: 0;
   }
 }
 
@@ -599,27 +603,6 @@ html.brief-transition .achievements {
 }
 html.brief-transition .brief-banner {
   view-transition-name: brief-banner;
-}
-
-html.brief-transition::view-transition-old(root) {
-  animation: brief-fade-out 200ms var(--ease-out-soft) both;
-}
-
-html.brief-transition::view-transition-new(root) {
-  animation: brief-fade-in 420ms var(--ease-out-soft) both;
-}
-
-@keyframes brief-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes brief-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
 }
 
 /* The hero switch. Mixed in sRGB: in oklch, white has no hue, so teal mixed
