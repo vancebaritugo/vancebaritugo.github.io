@@ -24,7 +24,7 @@ function apply(theme: Theme): void {
   document.dispatchEvent(new CustomEvent('themechange', { detail: { theme } }));
 }
 
-export function toggleTheme(origin?: { x: number; y: number }): void {
+export function toggleTheme(): void {
   const next: Theme = current() === 'dark' ? 'light' : 'dark';
   const root = document.documentElement;
 
@@ -37,16 +37,10 @@ export function toggleTheme(origin?: { x: number; y: number }): void {
     return;
   }
 
-  // Anchor the circular wipe on whatever was clicked, falling back to the
-  // viewport centre for keyboard and command-palette activation.
-  const x = origin?.x ?? window.innerWidth / 2;
-  const y = origin?.y ?? window.innerHeight / 2;
-  root.style.setProperty('--wipe-x', `${(x / window.innerWidth) * 100}%`);
-  root.style.setProperty('--wipe-y', `${(y / window.innerHeight) * 100}%`);
-  root.classList.add('theme-wipe');
-
+  // A soft cross-fade between themes (styled in global.css as `theme-fade`).
+  root.classList.add('theme-fade');
   const transition = startViewTransition(() => apply(next));
-  void transition.finished.finally(() => root.classList.remove('theme-wipe'));
+  void transition.finished.finally(() => root.classList.remove('theme-fade'));
 }
 
 export function initTheme(): void {
@@ -61,8 +55,8 @@ export function initTheme(): void {
   };
 
   buttons.forEach((button) => {
-    button.addEventListener('click', (event) => {
-      toggleTheme({ x: event.clientX, y: event.clientY });
+    button.addEventListener('click', () => {
+      toggleTheme();
     });
   });
 

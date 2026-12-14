@@ -2,7 +2,8 @@
 import Base from '../layouts/Base.astro';
 import { resume, formatRange } from '../data/resume';
 
-const { profile, experience, projects, skills, education, certifications } = resume;
+const { profile, experience, projects, skills, education, certifications, spokenLanguages } =
+  resume;
 const title = `${profile.name} — Resume`;
 
 // Strip the protocol for display; the full URL stays on the href and is what
@@ -132,6 +133,19 @@ const hasCertifications = certifications.length > 0;
               </li>
             ))}
           </ul>
+        </section>
+      )
+    }
+
+    {
+      spokenLanguages.length > 0 && (
+        <section class="resume-section">
+          <h2>Languages</h2>
+          <p>
+            {spokenLanguages
+              .map((lang) => `${lang.name} (${lang.level.toLowerCase()})`)
+              .join(' · ')}
+          </p>
         </section>
       )
     }

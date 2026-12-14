@@ -173,6 +173,27 @@ function buildFs(): DirNode {
           ),
         ],
       },
+      'certifications.md': {
+        type: 'file',
+        section: 'about',
+        read: () => [
+          line(t('# Certifications', 'strong')),
+          blank,
+          ...resume.certifications.map((cert) =>
+            line(
+              t('  ✓ ', 'ok'),
+              cert.name,
+              t(` · ${cert.issuer}${cert.issued ? `, ${cert.issued}` : ''}`, 'muted'),
+            ),
+          ),
+          blank,
+          line(t('# Languages', 'strong')),
+          blank,
+          ...resume.spokenLanguages.map((lang) =>
+            line(t('  • ', 'muted'), lang.name, t(` (${lang.level.toLowerCase()})`, 'muted')),
+          ),
+        ],
+      },
       'resume.pdf': {
         type: 'file',
         read: () => [

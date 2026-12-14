@@ -88,6 +88,12 @@ export type Education = {
   notes?: string;
 };
 
+export type SpokenLanguage = {
+  name: string;
+  /** LinkedIn's proficiency scale: "Native or bilingual", "Elementary"… */
+  level: string;
+};
+
 export type Certification = {
   name: string;
   issuer: string;
@@ -122,6 +128,7 @@ export type Resume = {
   skillAliases: Record<string, string[]>;
   education: Education[];
   certifications: Certification[];
+  spokenLanguages: SpokenLanguage[];
 };
 
 export const resume: Resume = {
@@ -256,12 +263,16 @@ export const resume: Resume = {
       start: '2025-01',
       end: 'Present',
       location: 'Renton, Washington, United States',
+      summary:
+        "Own the architecture, delivery and reliability of the company's core Angular " +
+        'application suite, from PCI-compliant payment integrations to enterprise-scale ' +
+        'platform migrations.',
       bullets: [
         'Led a team of 3 engineers across multiple concurrent Angular portals, driving sprint planning, code reviews, and release management in a 2-week Agile cycle while maintaining high delivery quality and system reliability.',
         'Directed PCI DSS SAQ A compliance efforts for a CyberSource Unified Checkout payment integration, including CSP implementation, audit evidence documentation, and remediation of sensitive data-handling findings ahead of a major industry deadline.',
         'Led migration of payment processing infrastructure from legacy middleware to containerized services on AWS ECS Fargate, including CI/CD pipeline design via GitHub Actions, ECR, and centralized logging.',
         'Built automated end-to-end testing coverage using Playwright integrated with Qase for test case management, improving release confidence and reducing regression risk across portal deployments.',
-        "Integrated AI-assisted development workflows into the team's engineering practices, streamlining code review, documentation, and release automation.",
+        "Integrated AI-assisted development workflows (Claude Code) into the team's engineering practices, streamlining code review, documentation, and release automation.",
         'Authored technical documentation for APIs, architecture decisions, and deployment processes, improving onboarding efficiency and cross-team collaboration.',
         'Mentored engineers and facilitated code reviews, fostering a culture of continuous improvement and raising internal code quality standards.',
         'Built and maintained internal wikis and developer guides, cutting new-engineer ramp-up time by over 70%.',
@@ -300,15 +311,20 @@ export const resume: Resume = {
       start: '2021-03',
       end: '2023-01',
       location: 'Walnut Creek, California, United States',
+      summary:
+        'Connected enterprise-grade APIs and client e-commerce stores to the ad platform, ' +
+        'tracking user activity and transactions so campaigns could target the shoppers ' +
+        'most interested in each client’s products.',
       bullets: [
-        'Integrated multiple e-commerce platforms, helping generate over $500,000 in revenue through out-of-the-box solutions.',
+        'Integrated multiple e-commerce platforms (Shopify, WooCommerce, Lightspeed eCommerce, Ecwid, iHeartJane, Dutchie and more), helping generate over $500,000 in revenue through out-of-the-box solutions.',
         'Reduced e-commerce platform integration processing time by at least 85% through automation.',
         'Explored and stabilized an unfamiliar, undocumented Python, Scala, and Apache Spark tech stack with no prior guidance, improving big data pipeline performance by over 200%.',
         "Improved developer productivity and tech stack capability by designing a workflow and debugging path for new Node.js and Apache Spark jobs that fit the company's microservice architecture.",
         'Personally supported 100+ clients directly, translating technical issues into business solutions on live client calls.',
+        'Built and maintained ETL pipelines into the Snowflake data warehouse for Snowplow tracker data, enriching what was collected and adding encryption to the tracking protocol.',
       ],
       key: [0, 1, 2],
-      tech: ['Python', 'Scala', 'Apache Spark', 'Node.js'],
+      tech: ['Python', 'Scala', 'Apache Spark', 'Node.js', 'Snowflake', 'Snowplow'],
     },
     {
       company: 'Advanced World Solutions',
@@ -329,10 +345,14 @@ export const resume: Resume = {
       role: 'Intern',
       start: '2018-10',
       end: '2019-04',
-      location: 'Cebu, Philippines',
+      location: 'Lapu-Lapu, Central Visayas, Philippines',
+      summary:
+        'An automation firm specializing in programmable logic controllers (PLC) and SCADA ' +
+        'systems across multiple vendors.',
       bullets: [
         'Designed and integrated PLCs to operate over a secured network, expanding market reach.',
         'Developed a website enabling secure remote control of client PLCs.',
+        'Improved telecommunications within the company, making client handling smoother.',
       ],
       key: [0],
       tech: ['PLC Programming', 'Networking'],
@@ -354,12 +374,24 @@ export const resume: Resume = {
     {
       name: 'K3s Homelab & IoT Workshop',
       blurb:
-        'A self-hosted K3s Kubernetes cluster running on bare metal at home — including ' +
-        'a Minecraft server cluster — alongside Raspberry Pi IoT builds and home ' +
+        'A self-hosted K3s Kubernetes cluster on a Raspberry Pi cluster, managed with ' +
+        'Rancher — including a Minecraft server cluster — alongside IoT builds and home ' +
         'automation experiments. Where infrastructure ideas get tried before they meet ' +
         'production.',
       role: 'Personal project',
-      tech: ['K3s', 'Kubernetes', 'Docker', 'Raspberry Pi', 'Linux'],
+      tech: ['K3s', 'Kubernetes', 'Rancher', 'Docker', 'Raspberry Pi', 'Linux'],
+      links: {},
+    },
+    {
+      name: 'Embedded & IoT Builds',
+      blurb:
+        'Where it started: an automatic water refill station using ultrasonic sensors and ' +
+        'a Fujitsu F2MC-16LX microcontroller, IR obstacle detection, a switchable ' +
+        '5V/9V/12V power supply, a Raspberry Pi 3 network-attached storage box, smart-switch ' +
+        'home automation with Amazon Alexa, and the electrical design and self-installation ' +
+        'of a home solar panel system.',
+      role: 'Personal projects · 2016 — 2019',
+      tech: ['Microcontrollers', 'Ultrasonic & IR sensors', 'Raspberry Pi', 'Amazon Alexa'],
       links: {},
     },
   ],
@@ -405,6 +437,7 @@ export const resume: Resume = {
         'MuleSoft',
         'Kibana',
         'Jupyter',
+        'Snowplow',
       ],
     },
     {
@@ -429,7 +462,17 @@ export const resume: Resume = {
     },
     {
       group: 'Containers & Networking',
-      items: ['Kubernetes', 'Docker', 'Nginx', 'Ngrok'],
+      items: ['Kubernetes', 'K3s', 'Rancher', 'Docker', 'Nginx', 'Ngrok'],
+    },
+    {
+      group: 'Embedded & IoT',
+      items: [
+        'Raspberry Pi',
+        'Microcontrollers',
+        'PLC Programming',
+        'Amazon Alexa',
+        'Home Automation',
+      ],
     },
     {
       group: 'Testing & Quality',
@@ -460,6 +503,8 @@ export const resume: Resume = {
     'System Architecture': ['architecture decisions', 'pipeline design'],
     SDLC: ['release management', 'sprint planning'],
     Lambda: ['AWS Lambda'],
+    Microcontrollers: ['microcontroller'],
+    'PLC Programming': ['PLC'],
   },
 
   education: [
@@ -473,7 +518,18 @@ export const resume: Resume = {
     },
   ],
 
-  certifications: [],
+  // TODO: Vance — add the year each was issued (and a credential link if you have one).
+  certifications: [
+    { name: 'Cisco Certified Network Associate Routing and Switching (CCNA)', issuer: 'Cisco' },
+    { name: 'Cisco Certified Network Associate Security (CCNA)', issuer: 'Cisco' },
+  ],
+
+  spokenLanguages: [
+    { name: 'English', level: 'Native or bilingual' },
+    { name: 'Filipino', level: 'Native or bilingual' },
+    { name: 'Cebuano', level: 'Native or bilingual' },
+    { name: 'Japanese', level: 'Elementary' },
+  ],
 };
 
 /* -------------------------------------------------------------------------- */

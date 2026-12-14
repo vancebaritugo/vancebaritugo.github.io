@@ -50,6 +50,61 @@ const [education] = resume.education;
             </div>
           )
         }
+        {
+          resume.certifications.length > 0 && (
+            <div>
+              <dt class="text-fluid-xs text-text-faint font-mono tracking-wider uppercase">
+                Certifications
+              </dt>
+              <dd class="mt-1 space-y-1">
+                {resume.certifications.map((cert) => (
+                  <span class="text-text-base block">
+                    {cert.credentialUrl ? (
+                      <a
+                        href={cert.credentialUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="hover:text-accent"
+                      >
+                        {cert.name}
+                      </a>
+                    ) : (
+                      cert.name
+                    )}
+                    <span class="text-fluid-sm text-text-muted">
+                      {' '}
+                      · {cert.issuer}
+                      {cert.issued ? `, ${cert.issued}` : ''}
+                    </span>
+                  </span>
+                ))}
+              </dd>
+            </div>
+          )
+        }
+        {
+          resume.spokenLanguages.length > 0 && (
+            <div>
+              <dt class="text-fluid-xs text-text-faint font-mono tracking-wider uppercase">
+                Languages
+              </dt>
+              <dd class="text-text-base mt-1">
+                {resume.spokenLanguages.map((lang, index) => (
+                  <>
+                    {index > 0 && <span class="text-text-faint"> · </span>}
+                    {lang.name}
+                    {!/native/i.test(lang.level) && (
+                      <span class="text-fluid-sm text-text-muted">
+                        {' '}
+                        ({lang.level.toLowerCase()})
+                      </span>
+                    )}
+                  </>
+                ))}
+              </dd>
+            </div>
+          )
+        }
         <div>
           <dt class="text-fluid-xs text-text-faint font-mono tracking-wider uppercase">
             Elsewhere
