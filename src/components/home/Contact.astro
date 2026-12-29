@@ -1,6 +1,7 @@
 ---
 import { profile } from '../../data/profile';
 import { resumePdf } from '../../lib/url';
+import Kbd from '../Kbd.astro';
 
 let i = 0;
 const words = profile.cta.map((w) => [...w].map((ch) => ({ ch, i: i++ })));
@@ -39,7 +40,11 @@ const words = profile.cta.map((w) => [...w].map((ch) => ({ ch, i: i++ })));
     </p>
     <div class="base mono">
       <span>© {new Date().getFullYear()} {profile.shortName}</span>
-      <span>Motion is CSS only — no animation libraries · <kbd>⌘K</kbd> for the terminal</span>
+      <span>
+        Motion is CSS only — no animation libraries ·{' '}
+        <button type="button" class="termlink" data-open-palette=">">open the terminal</button>{' '}
+        (<Kbd /> or <kbd>`</kbd>)
+      </span>
     </div>
   </div>
 </footer>
@@ -125,6 +130,19 @@ const words = profile.cta.map((w) => [...w].map((ch) => ({ ch, i: i++ })));
   }
   kbd {
     font: inherit;
+  }
+  .termlink {
+    font: inherit;
+    color: var(--fg-2);
+    background: none;
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .termlink:hover {
+    color: var(--ac);
   }
   @media (max-width: 560px) {
     .mail {

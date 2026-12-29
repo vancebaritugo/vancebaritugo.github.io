@@ -1,10 +1,13 @@
 /**
- * Drives the <dialog> in Palette.astro: ⌘K / Ctrl+K to open, type to filter,
- * arrows to move, Enter to run. A leading `>` swaps the list for the terminal.
+ * Drives the <dialog> in Palette.astro: ⌘K / Ctrl+K (or /) to open, type to
+ * filter, arrows to move, Enter to run. A leading `>` swaps the list for the
+ * terminal, and ` (backtick) opens straight into it.
  */
 import { run, type Line, type TermData } from '../lib/terminal';
 import { toggleMotion, toggleRecruiter } from './prefs';
 import { copyEmail } from './copy';
+import { achievementLines } from './achievements';
+import { isTyping } from './typing';
 
 export function initPalette() {
   const dialog = document.querySelector<HTMLDialogElement>('#palette');
@@ -28,7 +31,7 @@ export function initPalette() {
   function render() {
     const q = input.value;
     const termMode = q.startsWith('>');
-    glyph.textContent = termMode ? '$' : '⌘';
+    glyph.textContent = termMode ? '$' : '/';
     list.hidden = termMode;
     term.hidden = !termMode;
     enter.textContent = termMode ? 'the command' : 'the first match';
@@ -56,6 +59,7 @@ export function initPalette() {
     render();
     dialog!.showModal();
     input.focus();
+    document.dispatchEvent(new CustomEvent('palette-open'));
   }
 
   function close() {
@@ -86,6 +90,7 @@ export function initPalette() {
     print([{ text: `$ ${cmdLine}`, tone: 'ac' }]);
     const res = run(cmdLine, data);
     print(res.lines);
+    document.dispatchEvent(new CustomEvent('term', { detail: cmdLine }));
     input.value = '>';
     switch (res.effect?.kind) {
       case 'clear':
@@ -96,6 +101,9 @@ export function initPalette() {
         break;
       case 'go':
         go(res.effect.to);
+        break;
+      case 'achievements':
+        print(achievementLines());
         break;
       case 'toggle':
         if (res.effect.what === 'motion') toggleMotion();
@@ -118,6 +126,10 @@ export function initPalette() {
       case 'copy':
         void copyEmail();
         close();
+        break;
+      case 'achievements':
+        close();
+        document.dispatchEvent(new CustomEvent('open-achievements'));
         break;
       case 'terminal':
         input.value = '>';
@@ -168,10 +180,24 @@ export function initPalette() {
   });
 
   document.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    // `code` is the physical key, so this also works on non-Latin layouts.
+    if (
+      (e.metaKey || e.ctrlKey) &&
+      !e.altKey &&
+      (e.code === 'KeyK' || e.key.toLowerCase() === 'k')
+    ) {
       e.preventDefault();
       if (dialog.open) close();
       else open();
+      return;
+    }
+    if (dialog.open || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
+    if (e.key === '`') {
+      e.preventDefault();
+      open('>');
+    } else if (e.key === '/') {
+      e.preventDefault();
+      open();
     }
   });
 

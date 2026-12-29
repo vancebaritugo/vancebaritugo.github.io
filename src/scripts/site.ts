@@ -8,8 +8,10 @@ import { initPrefs } from './prefs';
 import { initPointer } from './pointer';
 import { initCopy } from './copy';
 import { initPalette } from './palette';
+import { initAchievements } from './achievements';
 
 initPrefs();
 initPointer();
 initCopy();
 initPalette();
+initAchievements();

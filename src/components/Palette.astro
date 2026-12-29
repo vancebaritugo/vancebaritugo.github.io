@@ -52,6 +52,7 @@ const items: Item[] = [
     href: resumePdf.a4,
     download: resumePdf.name,
   },
+  { group: 'View', label: 'Achievements', hint: 'progress', cmd: 'achievements' },
   { group: 'Terminal', label: 'Open terminal mode', hint: '>', cmd: 'terminal' },
 ];
 
@@ -87,7 +88,7 @@ const fold = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCas
 <dialog id="palette" aria-label="Command palette" data-base={withBase('/')}>
   <div class="box">
     <div class="bar">
-      <span class="glyph mono" aria-hidden="true">⌘</span>
+      <span class="glyph mono" aria-hidden="true">/</span>
       <label for="pal-q" class="sr-only">Search, or type &gt; for the terminal</label>
       <input
         id="pal-q"

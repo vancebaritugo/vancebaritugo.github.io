@@ -49,6 +49,7 @@ export function toggleMotion() {
   // Turning motion on from inside recruiter mode means "I want the full site".
   if (isRecruiter() && isCalm()) store('recruiter', null);
   apply();
+  document.dispatchEvent(new CustomEvent('motionchange'));
 }
 
 export function toggleRecruiter() {

@@ -18,7 +18,8 @@ export type Effect =
   | { kind: 'clear' }
   | { kind: 'exit' }
   | { kind: 'go'; to: string }
-  | { kind: 'toggle'; what: 'recruiter' | 'motion' };
+  | { kind: 'toggle'; what: 'recruiter' | 'motion' }
+  | { kind: 'achievements' };
 
 export type Result = { lines: Line[]; effect?: Effect };
 
@@ -43,13 +44,15 @@ const HELP = [
   '                    or a case study: payments · onboarding · …',
   'recruiter           toggle recruiter mode',
   'motion              toggle animations',
-  'clear · exit',
+  'achievements        your progress (there are secrets)',
+  'clear · exit        (cls, dir and type work too)',
 ];
 
 export function run(input: string, data: TermData): Result {
   const [rawCmd = '', rawArg = ''] = input.trim().split(/\s+/);
   const cmd = rawCmd.toLowerCase();
-  const arg = rawArg.toLowerCase().replace(/^\.\//, '').replace(/\/$/, '');
+  // Accept Windows-style paths too: .\case-studies\payments.md
+  const arg = rawArg.toLowerCase().replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/$/, '');
 
   switch (cmd) {
     case '':
@@ -58,14 +61,17 @@ export function run(input: string, data: TermData): Result {
     case '?':
       return { lines: HELP.map((t) => out(t)) };
     case 'clear':
+    case 'cls':
       return { lines: [], effect: { kind: 'clear' } };
     case 'exit':
       return { lines: [], effect: { kind: 'exit' } };
     case 'whoami':
       return { lines: [out(data.whoami)] };
     case 'ls':
+    case 'dir':
       return { lines: ls(arg, data) };
     case 'cat':
+    case 'type':
       return { lines: cat(arg, data) };
     case 'open':
     case 'cd':
@@ -80,6 +86,11 @@ export function run(input: string, data: TermData): Result {
         lines: [out('toggling motion…', 'dim')],
         effect: { kind: 'toggle', what: 'motion' },
       };
+    case 'achievements':
+    case 'trophies':
+      return { lines: [], effect: { kind: 'achievements' } };
+    case 'rm':
+      return { lines: [out('rm: permission denied: this portfolio is read-only', 'err')] };
     case 'sudo':
       return { lines: [out('nice try.', 'err')] };
     default:
