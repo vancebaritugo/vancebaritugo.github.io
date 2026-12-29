@@ -1,0 +1,77 @@
+---
+import type { CaseStudy } from '../../data/case-studies';
+import { caseStudies, nextOf } from '../../data/case-studies';
+import { caseHref, withBase } from '../../lib/url';
+import MotionToggle from '../MotionToggle.astro';
+import RecruiterBar from '../RecruiterBar.astro';
+
+interface Props {
+  cs: CaseStudy;
+}
+const { cs } = Astro.props;
+const next = nextOf(cs);
+---
+
+<header class="site">
+  <div class="progress" aria-hidden="true"></div>
+  <div class="wrap row">
+    <a href={withBase('/#work')} class="back">← Back to work</a>
+    <span class="mid">
+      <span class="mono count">Case study {cs.no} / 0{caseStudies.length}</span>
+      <MotionToggle />
+    </span>
+    <a href={caseHref(next.slug)} class="next"><span class="long">Next: </span>{next.navLabel} →</a>
+  </div>
+  <RecruiterBar />
+</header>
+
+<style>
+  .site {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: rgb(10 11 15 / 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rule);
+    view-transition-name: site-header;
+  }
+  .progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--ac);
+  }
+  .row {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+  }
+  .back,
+  .next {
+    text-decoration: none;
+    padding: 12px 0;
+    white-space: nowrap;
+  }
+  .mid {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .count {
+    font-size: 13px;
+    color: var(--dim);
+  }
+  @media (max-width: 760px) {
+    .count,
+    .long {
+      display: none;
+    }
+  }
+</style>

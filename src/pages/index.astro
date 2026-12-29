@@ -1,120 +1,37 @@
 ---
 import Base from '../layouts/Base.astro';
-import Header from '../components/sections/Header.astro';
-import Hero from '../components/sections/Hero.astro';
-import About from '../components/sections/About.astro';
-import Experience from '../components/sections/Experience.astro';
-import Skills from '../components/sections/Skills.astro';
-import Projects from '../components/sections/Projects.astro';
-import Contact from '../components/sections/Contact.astro';
-import Footer from '../components/sections/Footer.astro';
-import CaseStudies from '../components/sections/CaseStudies.astro';
-import CommandPalette from '../components/islands/CommandPalette.tsx';
-import Achievements from '../components/islands/Achievements.astro';
-import { resume, sections } from '../data/resume';
-import { withBase } from '../lib/url';
-
-const { profile } = resume;
-const title = `${profile.name} — ${profile.headline}`;
+import Header from '../components/home/Header.astro';
+import Hero from '../components/home/Hero.astro';
+import Marquee from '../components/home/Marquee.astro';
+import Stats from '../components/home/Stats.astro';
+import Work from '../components/home/Work.astro';
+import Path from '../components/home/Path.astro';
+import Builds from '../components/home/Builds.astro';
+import Contact from '../components/home/Contact.astro';
+import { profile } from '../data/profile';
 ---
 
-<Base title={title}>
-  <a href="#main" class="skip-link">Skip to content</a>
-
+<Base title={`${profile.shortName} — ${profile.headline}`}>
   <Header />
-
-  <div class="brief-banner js-only" role="status">
-    <div class="container-page flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2">
-      <span class="text-fluid-xs font-mono">60-second version: results only.</span>
-      <button
-        type="button"
-        data-brief-toggle
-        class="text-fluid-xs font-mono font-semibold underline"
-      >
-        Show everything
-      </button>
-    </div>
-  </div>
-
   <main id="main">
     <Hero />
-    <About />
-    <CaseStudies />
-    <Experience />
-    <Skills />
-    <Projects />
-    <Contact />
+    <Marquee />
+    <Stats />
+    <Work />
+    <Path />
+    <Builds />
   </main>
-
-  <Footer />
-
-  <Achievements />
-
-  {
-    /*
-    client:idle so the palette never competes with first paint — but with an
-    explicit timeout. The hero's WebGL loop runs a permanent requestAnimationFrame,
-    which can starve requestIdleCallback indefinitely on a busy or low-end
-    device; without the timeout the palette can simply never hydrate, and on
-    mobile it is the only navigation there is.
-  */
-  }
-  <CommandPalette
-    client:idle={{ timeout: 1500 }}
-    sections={sections}
-    email={profile.email}
-    resumeUrl={withBase('/resume.pdf')}
-    links={profile.links.map((link) => ({ label: link.label, href: link.href }))}
-  />
+  <Contact />
 </Base>
 
 <script>
-  import { initTheme } from '../scripts/theme';
-  import { initEffects, teardownEffects } from '../scripts/effects';
-  import { initHeroCanvas } from '../scripts/hero-canvas';
-  import { initBrief } from '../scripts/brief';
-  import { initSkills } from '../scripts/skills';
-  import { initAchievements } from '../scripts/achievements';
-
-  // Teardowns for the modules below, run before a view transition swaps the page.
-  const teardowns: (() => void)[] = [];
-
-  function start() {
-    // The theme toggle and the enhancement layer are interactive, so they go
-    // in straight away.
-    initTheme();
-    initEffects();
-    teardowns.push(initBrief(), initSkills());
-    // Last: it listens for events the modules above dispatch.
-    teardowns.push(initAchievements());
-
-    // The hero canvas is purely decorative and runs a permanent animation
-    // loop, which measurably delays the command palette's hydration if it
-    // starts first. Yield to the browser so interactivity always wins the
-    // race; a decorative backdrop appearing a beat later is invisible, an
-    // unresponsive ⌘K is not.
-    const startCanvas = () => initHeroCanvas();
-    if ('requestIdleCallback' in window) {
-      requestIdleCallback(startCanvas, { timeout: 2500 });
-    } else {
-      setTimeout(startCanvas, 300);
-    }
+  // Deep link to the full history (the palette's "Show full experience history").
+  function showHistory() {
+    if (location.hash !== '#history') return;
+    const full = document.getElementById('xp-full') as HTMLInputElement | null;
+    if (full) full.checked = true;
+    document.getElementById('path')?.scrollIntoView();
   }
-
-  start();
-
-  // View transitions reuse the document, so listeners have to be rebound and
-  // the previous page's observers torn down on every navigation.
-  document.addEventListener('astro:after-swap', start);
-  document.addEventListener('astro:before-swap', () => {
-    teardownEffects();
-    while (teardowns.length) teardowns.pop()?.();
-  });
-
-  // Any element can request the palette; the island listens for this event.
-  document.addEventListener('click', (event) => {
-    const trigger = (event.target as HTMLElement | null)?.closest('[data-open-palette]');
-    if (!trigger) return;
-    document.dispatchEvent(new CustomEvent('open-command-palette'));
-  });
+  showHistory();
+  window.addEventListener('hashchange', showHistory);
 </script>

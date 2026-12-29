@@ -1,0 +1,122 @@
+---
+/** A vertical path whose rail draws itself and whose stops light up as you scroll. */
+import type { Extra } from '../../data/case-studies';
+import Split from './Split.astro';
+
+type Props = { extra: Extract<Extra, { kind: 'timeline' }> };
+const { extra } = Astro.props;
+---
+
+<Split title={extra.title} kicker={extra.kicker} draft={extra.draft}>
+  <ol>
+    <span class="rail" aria-hidden="true"><span class="fill"></span></span>
+    {
+      extra.stages.map((s) => (
+        <li class="rv">
+          <span class="tdot" aria-hidden="true" />
+          <span class="when mono">{s.when.toUpperCase()}</span>
+          <span class="what">
+            <span class="t">{s.title}</span>
+            <span class="b">{s.body}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+  {extra.note && <p class="note">{extra.note}</p>}
+</Split>
+
+<style>
+  ol {
+    position: relative;
+    margin: 0 0 0 30px;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--line);
+  }
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 8px 32px;
+    padding: 22px 0;
+    border-top: 1px solid var(--line);
+  }
+  .rail {
+    position: absolute;
+    left: -30px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--line);
+  }
+  .fill {
+    position: absolute;
+    inset: 0;
+    background: var(--ac);
+    transform-origin: top;
+  }
+  .tdot {
+    position: absolute;
+    left: -35px;
+    top: 28px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--ac);
+    background: var(--ac);
+  }
+  .when {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ac);
+    padding-top: 4px;
+  }
+  .what {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .t {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .b {
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  .note {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--dim);
+  }
+  @keyframes grow-y {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes hollow {
+    from {
+      background: var(--bg);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .fill {
+      animation: grow-y linear both;
+      animation-timeline: view();
+      animation-range: cover 15% cover 75%;
+    }
+    .tdot {
+      animation: hollow linear both;
+      animation-timeline: view();
+      animation-range: cover 40% cover 45%;
+    }
+  }
+  @media (max-width: 560px) {
+    li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

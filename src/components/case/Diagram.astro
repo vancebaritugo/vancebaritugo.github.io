@@ -1,0 +1,332 @@
+---
+/**
+ * Draws one Diagram (src/lib/diagram.ts) on a fixed 1000×480 canvas. The
+ * canvas scales down with its container in pure CSS; below ~64% it stops
+ * shrinking and scrolls sideways instead, so labels stay legible on phones.
+ *
+ * `variant="after"` animates: marching-ant wires, and a glowing packet that
+ * travels each solid wire in step order.
+ */
+import {
+  CANVAS,
+  CARD_H,
+  CARD_W,
+  COLS,
+  ROWS,
+  pathOf,
+  type Diagram,
+  type Point,
+} from '../../lib/diagram';
+
+interface Props {
+  diagram: Diagram;
+  variant: 'before' | 'after';
+}
+
+const { diagram: d, variant } = Astro.props;
+const live = variant === 'after';
+const head = `head-${variant}`;
+
+/** Pull the last point back 4px so the arrowhead tip lands on the card edge. */
+function trimmed(points: Point[], hasHead: boolean): Point[] {
+  if (!hasHead || points.length < 2) return points;
+  const [x1, y1] = points[points.length - 2]!;
+  const [x2, y2] = points[points.length - 1]!;
+  const end: Point = x1 === x2 ? [x2, y2 + (y2 > y1 ? -4 : 4)] : [x2 + (x2 > x1 ? -4 : 4), y2];
+  return [...points.slice(0, -1), end];
+}
+
+const wires = d.arrows.map((arrow) => ({
+  ...arrow,
+  d: pathOf(trimmed(arrow.points, arrow.head !== false)),
+}));
+const flows = d.arrows.filter((x) => !x.dashed);
+const gap = flows.length ? Math.min(0.5, 3 / flows.length) : 0;
+---
+
+<div class="frame">
+  <div class="box">
+    <div class={`dg ${variant}`} role="img" aria-label={d.description}>
+      {
+        d.zone && (
+          <>
+            <div
+              class="zone"
+              style={`left:${d.zone.x}px;top:${d.zone.y}px;width:${d.zone.w}px;height:${d.zone.h}px`}
+            />
+            <div
+              class="lab zlab"
+              style={`left:${d.zone.x + 16}px;top:${d.zone.y + d.zone.h - 24}px;width:400px`}
+            >
+              {d.zone.label}
+            </div>
+          </>
+        )
+      }
+      <svg
+        class="wires"
+        width={CANVAS.w}
+        height={CANVAS.h}
+        viewBox={`0 0 ${CANVAS.w} ${CANVAS.h}`}
+        aria-hidden="true"
+      >
+        <defs>
+          <marker
+            id={head}
+            orient="auto"
+            markerWidth="5"
+            markerHeight="5"
+            refX="2"
+            refY="2"
+            overflow="visible"
+          >
+            <path d="M0 0 L4 2 L0 4 Z"></path>
+          </marker>
+        </defs>
+        {
+          wires.map((w) => (
+            <path
+              d={w.d}
+              class:list={[{ ant: live && !w.dashed, dashed: w.dashed }]}
+              marker-end={w.head === false ? undefined : `url(#${head})`}
+            />
+          ))
+        }
+      </svg>
+      {
+        d.cards.map((c, i) => (
+          <div
+            class={`card swap c-${c.style ?? 'normal'}`}
+            style={`--i:${i};left:${COLS[c.col]}px;top:${ROWS[c.row]}px;width:${CARD_W}px;height:${CARD_H}px`}
+          >
+            <span>
+              <b>{c.title}</b>
+              {c.sub && <span class="sub">{c.sub}</span>}
+              {c.note && <span class="note">{c.note}</span>}
+            </span>
+          </div>
+        ))
+      }
+      {
+        d.labels.map((l) => (
+          <div
+            class="lab"
+            style={`left:${l.x}px;top:${l.y}px;width:${l.w}px;text-align:${l.align}`}
+          >
+            {l.text.split('\n').map((t, i) => (i ? [<br />, t] : t))}
+          </div>
+        ))
+      }
+      {
+        live &&
+          flows.map((f, k) => (
+            <span
+              class="pkt"
+              aria-hidden="true"
+              style={`offset-path: path('${pathOf(f.points)}'); animation-delay: ${(k * gap).toFixed(2)}s`}
+            />
+          ))
+      }
+    </div>
+  </div>
+</div>
+<p class="swipe" aria-hidden="true">Swipe to see the whole diagram →</p>
+
+<style>
+  .swipe {
+    display: none;
+    margin: 10px 0 0;
+    font: 12px var(--mono);
+    color: var(--dim);
+  }
+  @media (max-width: 700px) {
+    .swipe {
+      display: block;
+    }
+  }
+  .frame {
+    container-type: inline-size;
+    overflow-x: auto;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px clamp(12px, 3vw, 40px);
+  }
+  .box {
+    --s: 1;
+    width: calc(1000px * var(--s));
+    height: calc(480px * var(--s));
+    margin: 0 auto;
+  }
+  /* Scale = container width ÷ canvas width, as a plain number (tan∘atan2 trick). */
+  @supports (width: calc(1px * tan(atan2(1px, 1px)))) {
+    .box {
+      --s: min(1, max(0.64, tan(atan2(100cqw, 1000px))));
+    }
+  }
+  .dg {
+    position: relative;
+    width: 1000px;
+    height: 480px;
+    transform: scale(var(--s));
+    transform-origin: 0 0;
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .zone {
+    position: absolute;
+    border: 1px dashed var(--line-2);
+    border-radius: 18px;
+    background: rgb(255 255 255 / 0.015);
+  }
+  .lab {
+    position: absolute;
+    font: 13px/16px var(--mono);
+    color: var(--dim);
+  }
+  .zlab {
+    color: var(--dimmer);
+  }
+
+  .wires {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    fill: none;
+    stroke: var(--dim);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .before .wires {
+    stroke: var(--dimmer);
+  }
+  .wires marker path {
+    fill: var(--dim);
+    stroke: none;
+  }
+  .before .wires marker path {
+    fill: var(--dimmer);
+  }
+  .wires .ant {
+    stroke-dasharray: 6 6;
+    animation: ant 1s linear infinite;
+  }
+  .wires .dashed {
+    stroke-dasharray: 2 6;
+  }
+
+  .card {
+    position: absolute;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    transition: box-shadow 0.3s;
+  }
+  .card:hover {
+    box-shadow:
+      0 0 0 1px var(--ac),
+      0 14px 32px rgb(0 0 0 / 0.45);
+  }
+  .card b {
+    display: block;
+  }
+  .sub {
+    display: block;
+    color: var(--muted);
+  }
+  .note {
+    display: block;
+    color: var(--ac);
+    font-size: 13px;
+  }
+  .c-hero {
+    background: var(--panel-hi);
+    border: 2px solid var(--ac);
+  }
+  .c-legacy {
+    border: 2px dashed var(--dimmer);
+  }
+  .c-ext {
+    background: var(--bg-2);
+    border: 1px dashed var(--dim);
+  }
+  .c-warn {
+    background: #1f1712;
+    border: 1px solid var(--warn);
+    animation:
+      swap 0.55s var(--ease) both,
+      glow 2.4s ease-in-out 1s infinite;
+    animation-delay: calc(var(--i) * 70ms), 1s;
+  }
+  .c-warn b {
+    color: #ffb27a;
+  }
+  .c-none {
+    background: transparent;
+    border: 1px dashed var(--line-2);
+  }
+  .c-none b {
+    color: var(--dim);
+  }
+  @keyframes glow {
+    50% {
+      box-shadow: 0 0 0 8px rgb(255 155 90 / 0.14);
+    }
+  }
+
+  /* A packet riding each solid wire, one after another. */
+  .pkt {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ac);
+    box-shadow: 0 0 12px 3px var(--ac);
+    opacity: 0;
+    offset-rotate: 0deg;
+    pointer-events: none;
+    animation: pkt 4s linear infinite;
+  }
+  @supports (offset-path: path('M0 0')) {
+    .pkt {
+      display: block;
+    }
+  }
+  @keyframes pkt {
+    0% {
+      offset-distance: 0%;
+      opacity: 0;
+    }
+    4% {
+      opacity: 1;
+    }
+    26% {
+      offset-distance: 100%;
+      opacity: 1;
+    }
+    30%,
+    100% {
+      offset-distance: 100%;
+      opacity: 0;
+    }
+  }
+  /* With animations off the packets would sit visible at their start points. */
+  :global(.calm) .pkt {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pkt {
+      display: none !important;
+    }
+  }
+</style>

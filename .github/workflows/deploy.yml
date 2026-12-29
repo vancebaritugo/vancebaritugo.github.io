@@ -39,13 +39,18 @@ jobs:
       - name: Check formatting
         run: pnpm format:check
 
-      # The resume PDF and the OG card are rendered with headless Chromium.
+      # The résumé PDFs and OG cards are rendered with headless Chromium.
       # Runners have no browser preinstalled, so fetch the one Playwright pins.
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
 
+      # Both are optional repository variables (Settings → Secrets and
+      # variables → Actions → Variables). Unset means github.io and no analytics.
       - name: Build site and generate assets
         run: pnpm build
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          PUBLIC_GOATCOUNTER: ${{ vars.GOATCOUNTER }}
 
       - uses: actions/configure-pages@v5
 

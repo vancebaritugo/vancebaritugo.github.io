@@ -1,0 +1,97 @@
+---
+/**
+ * A code or terminal block whose lines type themselves in as it scrolls into
+ * view. `caret` adds a blinking cursor after the last line.
+ */
+import type { CodeLine, Token } from '../../data/case-studies';
+
+interface Props {
+  lines: CodeLine[];
+  caret?: boolean;
+  label?: string;
+}
+
+const { lines, caret = true, label } = Astro.props;
+
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const tokens = (line: CodeLine): Token[] => (typeof line === 'string' ? [line] : line);
+
+// Built as a string: inside <pre>, every formatter-inserted newline would show.
+const html = lines
+  .map((line, i) => {
+    const body = tokens(line)
+      .map((t) => (typeof t === 'string' ? esc(t) : `<span class="${t.tone}">${esc(t.t)}</span>`))
+      .join('');
+    const cur =
+      caret && i === lines.length - 1 ? '<span class="cur" aria-hidden="true"></span>' : '';
+    return `<span class="tl">${body || '\u200b'}${cur}</span>`;
+  })
+  .join('');
+---
+
+<pre aria-label={label}><code set:html={html} /></pre>
+
+<style>
+  pre {
+    margin: 0;
+    overflow-x: auto;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px 28px;
+    font: 15px/1.7 var(--mono);
+    font-variant-ligatures: none;
+    color: var(--fg);
+  }
+  code {
+    font: inherit;
+  }
+  pre :global(.tl) {
+    display: block;
+    white-space: pre;
+  }
+  pre :global(.dim) {
+    color: var(--dim);
+  }
+  pre :global(.ac) {
+    color: var(--ac);
+  }
+  pre :global(.tag) {
+    color: #ff8bd0;
+  }
+  pre :global(.attr) {
+    color: #9cc8ff;
+  }
+  pre :global(.cur) {
+    display: inline-block;
+    width: 0.55em;
+    height: 1em;
+    margin-left: 3px;
+    vertical-align: -0.12em;
+    background: var(--ac);
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes type {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    pre :global(.tl) {
+      animation: type linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 30%;
+    }
+  }
+  @media (max-width: 560px) {
+    pre {
+      font-size: 13px;
+      padding: 18px 20px;
+    }
+  }
+</style>

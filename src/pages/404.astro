@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import { caseStudies } from '../data/case-studies';
+import { caseHref, withBase } from '../lib/url';
+---
+
+<Base title="Not found — Vance Baritugo" noindex>
+  <main id="main" class="hero" data-track>
+    <div class="dots" aria-hidden="true"></div>
+    <div class="dots hot" aria-hidden="true"></div>
+    <div class="wrap inner">
+      <p class="mono kicker">$ cat this-page<br /><span>cat: no such file or directory</span></p>
+      <h1>404</h1>
+      <p class="lead">That page doesn’t exist. Maybe one of these?</p>
+      <ul>
+        <li><a href={withBase('/')} class="cta btn">Home</a></li>
+        {
+          caseStudies.map((cs) => (
+            <li>
+              <a href={caseHref(cs.slug)} class="ghost btn">
+                {cs.no} · {cs.navLabel}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mono hint">or press <kbd>⌘K</kbd> and type <b>&gt;</b> for the terminal</p>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .hero {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+  }
+  .inner {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+  .kicker {
+    font-size: 14px;
+    color: var(--ac);
+  }
+  .kicker span {
+    color: var(--err);
+  }
+  h1 {
+    font-size: clamp(120px, 24vw, 320px);
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+  }
+  .lead {
+    font-size: 22px;
+    color: var(--muted);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .hint {
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .hint b {
+    color: var(--ac);
+  }
+  kbd {
+    font: inherit;
+    border: 1px solid var(--line-2);
+    border-radius: 6px;
+    padding: 1px 6px;
+  }
+</style>

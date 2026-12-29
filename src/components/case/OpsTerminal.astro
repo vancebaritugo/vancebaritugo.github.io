@@ -1,0 +1,80 @@
+---
+/**
+ * Case study 04: a session in the tool and how a command is added. Commands
+ * and code are real; server, environment and user names are changed. Never
+ * paste anything from the tool's server inventory or property files here.
+ */
+import type { CodeLine, Token } from '../../data/case-studies';
+import Code from './Code.astro';
+import Split from './Split.astro';
+
+const prompt: Token = { t: 'jdoe@config-tool -->', tone: 'ac' };
+const dim = (t: string): Token => ({ t, tone: 'dim' });
+const ac = (t: string): Token => ({ t, tone: 'ac' });
+
+const session: CodeLine[] = [
+  [dim('$'), ' ./config_tool'],
+  'Enter your user ID: jdoe',
+  ['Welcome ', ac('jdoe'), '!'],
+  '',
+  [dim('Config Tool · Version 2.0.0')],
+  [dim("Enter 'help' for details on valid commands.")],
+  '',
+  [prompt, ' help'],
+  'get        Gets properties based on parameters passed in the config-tool',
+  'copy       Copies build path to staging server',
+  'compare    Compares config properties of multiple servers or environments',
+  'logs       Shows history of commands executed in the config-tool',
+  '',
+  [prompt, ' get usage env-a'],
+  [prompt, ' compare app-config -d   ', dim('# only the discrepancies')],
+  [prompt, ' job bounce env-b'],
+  [prompt, ' history 3'],
+];
+
+const dispatcher: CodeLine[] = [
+  [dim('# library/get_script.sh: one case per command')],
+  'case "$FILE" in',
+  ['  ', ac('"running-servers" | "servers"'), ')'],
+  '    "$SCRIPT_DIR/get_running_servers.sh" $ENV',
+  '    ;;',
+  ['  ', ac('"usage"'), ')'],
+  '    "$SCRIPT_DIR/get_usage.sh" $ENV',
+  '    ;;',
+  'esac',
+];
+const verbs = ['get', 'compare', 'copy', 'update', 'job'];
+---
+
+<Split title="Inside the tool" kicker="A session, and how a command is added">
+  <Code lines={session} label="A session in the ops CLI" />
+  <p class="lead">
+    Each verb ({
+      verbs.map((v, i) => (
+        <>
+          <code>{v}</code>
+          {i < verbs.length - 1 ? ', ' : ''}
+        </>
+      ))
+    }) has its own dispatcher. A new command is a script copied from a template, plus one case in
+    the dispatcher:
+  </p>
+  <Code lines={dispatcher} caret={false} label="A dispatcher: one case per command" />
+  <p class="fine">Real commands and code; server, environment and user names changed.</p>
+</Split>
+
+<style>
+  .lead {
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--fg-2);
+  }
+  code {
+    font-family: var(--mono);
+    color: var(--ac);
+  }
+  .fine {
+    font-size: 14px;
+    color: var(--dim);
+  }
+</style>

@@ -1,17 +1,9 @@
 /// <reference types="astro/client" />
 
-// The View Transitions API is still ahead of the bundled DOM lib in places.
-declare global {
-  interface ViewTransition {
-    finished: Promise<void>;
-    ready: Promise<void>;
-    updateCallbackDone: Promise<void>;
-    skipTransition(): void;
-  }
-
-  interface Document {
-    startViewTransition?: (callback: () => void | Promise<void>) => ViewTransition;
-  }
+interface ImportMetaEnv {
+  /** GoatCounter site code (the `code` in code.goatcounter.com). Unset = no analytics. */
+  readonly PUBLIC_GOATCOUNTER?: string;
 }
-
-export {};
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}

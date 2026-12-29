@@ -1,0 +1,77 @@
+---
+import { stack } from '../../data/profile';
+---
+
+<section class="marquee hide-recruiter" aria-label="Tech stack">
+  <p class="sr-only">{[...stack.big, ...stack.small].join(', ')}</p>
+  <div class="mq" aria-hidden="true">
+    <div class="track">
+      {
+        [...stack.big, ...stack.big].map((t) => (
+          <span class="big">
+            {t}
+            <span class="dot" />
+          </span>
+        ))
+      }
+    </div>
+  </div>
+  <div class="mq" aria-hidden="true">
+    <div class="track rev">
+      {[...stack.small, ...stack.small].map((t) => <span class="small mono">/ {t}</span>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .marquee {
+    border-bottom: 1px solid var(--rule);
+    padding: 28px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .mq {
+    overflow: hidden;
+  }
+  .track {
+    display: flex;
+    width: max-content;
+    animation: mq 45s linear infinite;
+    will-change: transform;
+  }
+  .track.rev {
+    animation-direction: reverse;
+    animation-duration: 60s;
+  }
+  .mq:hover .track {
+    animation-play-state: paused;
+  }
+  @keyframes mq {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .big {
+    padding-right: 40px;
+    display: inline-flex;
+    gap: 40px;
+    align-items: center;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ac);
+  }
+  .small {
+    padding-right: 32px;
+    font-size: 16px;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+</style>

@@ -1,0 +1,117 @@
+---
+/**
+ * 1200×630 link-preview cards, screenshotted to public/og*.png by
+ * scripts/generate-assets.mjs and then deleted from the build output.
+ */
+import type { GetStaticPaths } from 'astro';
+import { caseStudies } from '../../data/case-studies';
+import { profile } from '../../data/profile';
+import '../../styles/global.css';
+
+type Card = { kicker: string; title: string; metric?: string; label?: string; big?: boolean };
+
+export const getStaticPaths = (() => [
+  {
+    params: { slug: 'home' },
+    props: {
+      kicker: `${profile.headline.toUpperCase()} · ${profile.shortLocation.toUpperCase()}`,
+      title: profile.shortName,
+      label: 'Payment systems · data pipelines · cloud platforms',
+      big: true,
+    } satisfies Card,
+  },
+  ...caseStudies.map((cs) => ({
+    params: { slug: cs.slug },
+    props: {
+      kicker: `CASE STUDY ${cs.no} · ${cs.company.toUpperCase()}`,
+      title: cs.cardTitle ?? cs.title,
+      metric: cs.metric,
+      label: cs.card.metricLabel,
+    } satisfies Card,
+  })),
+]) satisfies GetStaticPaths;
+
+const { kicker, title, metric, label, big } = Astro.props as Card;
+---
+
+<!doctype html>
+<html lang="en" class="calm">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class:list={['card', { big }]}>
+      <div class="dots" aria-hidden="true"></div>
+      <div class="dots hot" aria-hidden="true"></div>
+      <span class="kicker mono">{kicker}</span>
+      <h1>{title}</h1>
+      <div class="foot">
+        {metric && <span class="metric">{metric}</span>}
+        {label && <span class="label">{label}</span>}
+        <span class="site mono">vance<b>.</b></span>
+      </div>
+    </div>
+  </body>
+</html>
+
+<style>
+  .card {
+    --mx: 960px;
+    --my: 140px;
+    position: relative;
+    overflow: hidden;
+    width: 1200px;
+    height: 630px;
+    padding: 72px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    background: var(--bg);
+  }
+  .card > :not(.dots) {
+    position: relative;
+  }
+  .kicker {
+    font-size: 22px;
+    color: var(--ac);
+  }
+  h1 {
+    font-size: 68px;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    max-width: 1000px;
+  }
+  .big h1 {
+    font-size: 150px;
+    line-height: 0.9;
+    text-transform: uppercase;
+    letter-spacing: -0.03em;
+  }
+  .foot {
+    margin-top: auto;
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+  }
+  .metric {
+    font-size: 72px;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    color: var(--ac);
+    white-space: nowrap;
+  }
+  .label {
+    flex: 1;
+    font-size: 26px;
+    color: var(--muted);
+  }
+  .site {
+    font-size: 26px;
+    font-weight: 700;
+  }
+  .site b {
+    color: var(--ac);
+  }
+</style>

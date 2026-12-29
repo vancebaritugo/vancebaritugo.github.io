@@ -1,0 +1,53 @@
+---
+/** Case study 03: the one line a client pastes. Illustrative URL, not the real one. */
+import type { CodeLine } from '../../data/case-studies';
+import Code from './Code.astro';
+import Split from './Split.astro';
+
+const lines: CodeLine[] = [
+  [{ t: '<!-- the whole integration -->', tone: 'dim' }],
+  [
+    { t: '<script', tone: 'tag' },
+    ' ',
+    { t: 'src', tone: 'attr' },
+    '=',
+    { t: '"https://cdn.example.com/tracker.js?platform=shopify"', tone: 'ac' },
+    ' ',
+    { t: 'async', tone: 'attr' },
+    { t: '></script>', tone: 'tag' },
+  ],
+];
+const platforms = ['Shopify', 'WooCommerce', 'Lightspeed', 'Ecwid', 'Jane', 'Dutchie', '+ more'];
+---
+
+<Split title="The one line" kicker="What a client pastes">
+  <Code lines={lines} label="The integration: one script tag" />
+  <p class="lead">
+    The <code>platform</code> parameter picks the adapter, which knows where that platform keeps its cart,
+    product and checkout events. No logins and no tag-manager access are needed, and nothing has to be
+    wired per event.
+  </p>
+  <div class="chips">{platforms.map((p) => <span class="chip">{p}</span>)}</div>
+  <p class="fine">Illustrative: the real URL and parameters aren’t shown.</p>
+</Split>
+
+<style>
+  .lead {
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--fg-2);
+  }
+  code {
+    font-family: var(--mono);
+    color: var(--ac);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fine {
+    font-size: 14px;
+    color: var(--dim);
+  }
+</style>

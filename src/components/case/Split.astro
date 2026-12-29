@@ -1,0 +1,80 @@
+---
+/** A case-study section: title and kicker on the left, content on the right. */
+interface Props {
+  title: string;
+  kicker?: string;
+  /** Show a "Draft" tag in `pnpm dev` (never in a production build). */
+  draft?: boolean;
+  alt?: boolean;
+}
+const { title, kicker, draft = false, alt = false } = Astro.props;
+const showDraft = draft && import.meta.env.DEV;
+---
+
+<section class:list={['sec', { alt }]}>
+  <div class="wrap row">
+    <div class="side">
+      <h2 class="rv">{title}</h2>
+      {kicker && <span class="mono kicker">{kicker}</span>}
+      {showDraft && <span class="mono draft">Draft — rewrite in your own words</span>}
+    </div>
+    <div class="body rv">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .sec {
+    border-top: 1px solid var(--rule);
+  }
+  .alt {
+    background: var(--bg-2);
+  }
+  .row {
+    padding-top: 72px;
+    padding-bottom: 72px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 64px;
+  }
+  .side {
+    flex: 1 1 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  h2 {
+    font-size: 36px;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .kicker {
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .draft {
+    align-self: start;
+    font-size: 12px;
+    color: var(--on-ac);
+    background: var(--warn);
+    border-radius: 6px;
+    padding: 2px 8px;
+  }
+  .body {
+    flex: 3 1 560px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  @media (max-width: 560px) {
+    .row {
+      padding-top: 56px;
+      padding-bottom: 56px;
+    }
+    h2 {
+      font-size: 30px;
+    }
+  }
+</style>

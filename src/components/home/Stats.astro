@@ -1,0 +1,51 @@
+---
+import { stats } from '../../data/profile';
+---
+
+<section class="wrap stats" aria-label="Selected results">
+  {
+    stats.map((s) => (
+      <div class="stat rv">
+        <span class="sr-only">{`${s.pre ?? ''}${s.value}${s.post} ${s.label}`}</span>
+        <span class="v" aria-hidden="true">
+          {s.pre}
+          <span class="num" style={`--to: ${s.value}`} />
+          <span class="post">{s.post}</span>
+        </span>
+        <span class="l" aria-hidden="true">
+          {s.label}
+        </span>
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .stats {
+    padding-top: 72px;
+    padding-bottom: 72px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+  }
+  .v {
+    font-size: clamp(56px, 6vw, 84px);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .post {
+    color: var(--ac);
+  }
+  .l {
+    font-size: 15px;
+    color: var(--muted);
+  }
+</style>
