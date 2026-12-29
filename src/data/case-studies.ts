@@ -197,7 +197,6 @@ const payments: CaseStudy = {
     'Once cut over, the vulnerable PHP server is retired, not just patched.',
     'Every payment result is logged, scrubbed, so the team can confirm a payment went through without seeing card details.',
   ],
-  tradeoffsDraft: true,
   tradeoffs: [
     {
       title: 'Rewrite, not patch',
@@ -340,7 +339,6 @@ const onboarding: CaseStudy = {
     'Knowledge of the system lives in shared docs and diagrams, not in one person’s head.',
     'The docs get better with every hire, through the feedback loop.',
   ],
-  tradeoffsDraft: true,
   tradeoffs: [
     {
       title: 'Docs that stay current',
@@ -469,7 +467,6 @@ const oneLine: CaseStudy = {
     'Clients no longer share passwords: connecting a store needs no access to its admin.',
     'Integrations helped generate over $500,000 in revenue.',
   ],
-  tradeoffsDraft: true,
   tradeoffs: [
     {
       title: 'One script, many platforms',
@@ -600,7 +597,6 @@ const opsCli: CaseStudy = {
     'Every command logged with who ran it and when.',
     'New scripts start from a template and take one line to register.',
   ],
-  tradeoffsDraft: true,
   tradeoffs: [
     {
       title: 'Framework before features',

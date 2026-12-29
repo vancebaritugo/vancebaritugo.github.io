@@ -13,8 +13,13 @@ export const profile = {
   location: 'Mandaue City, Cebu, Philippines',
   shortLocation: 'Cebu, PH',
   email: 'vancebaritugo@gmail.com',
-  /** Drives the "Open to new opportunities" pill and the résumé header. */
-  available: true,
+  /**
+   * The small pill above the name. Kept neutral on purpose: it says where
+   * you are, not that you're looking. Set to '' to hide it.
+   */
+  status: 'Currently at Radiant Global Logistics',
+  /** A quiet line under the contact heading; the door is open, no status implied. */
+  contactNote: 'Always happy to hear about interesting problems.',
   github: 'https://github.com/vancebaritugo',
   linkedin: 'https://www.linkedin.com/in/vance-richiel-baritugo/',
   /** Hero line under the name: "I build …", cycling through these. */

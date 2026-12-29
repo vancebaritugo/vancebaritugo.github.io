@@ -13,10 +13,10 @@ const ticks = [...profile.builds, profile.builds[0]];
   <div class="wrap inner">
     <div class="meta mono">
       {
-        profile.available && (
-          <span class="avail">
-            <span class="pulse" aria-hidden="true" />
-            Open to new opportunities
+        profile.status && (
+          <span class="status">
+            <span class="dot" aria-hidden="true" />
+            {profile.status}
           </span>
         )
       }
@@ -79,7 +79,7 @@ const ticks = [...profile.builds, profile.builds[0]];
     font-weight: 500;
     color: var(--muted);
   }
-  .avail {
+  .status {
     display: inline-flex;
     gap: 10px;
     align-items: center;
@@ -88,26 +88,11 @@ const ticks = [...profile.builds, profile.builds[0]];
     padding: 8px 14px;
     background: var(--bg);
   }
-  .pulse {
-    position: relative;
+  .dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: var(--ac);
-  }
-  .pulse::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: var(--ac);
-    animation: pulse 1.8s ease-out infinite;
-  }
-  @keyframes pulse {
-    to {
-      transform: scale(3.2);
-      opacity: 0;
-    }
   }
 
   h1 {
