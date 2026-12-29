@@ -7,6 +7,8 @@ import Stats from '../components/home/Stats.astro';
 import Work from '../components/home/Work.astro';
 import Path from '../components/home/Path.astro';
 import Builds from '../components/home/Builds.astro';
+import Activity from '../components/home/Activity.astro';
+import { github } from '../lib/github';
 import Contact from '../components/home/Contact.astro';
 import { profile } from '../data/profile';
 ---
@@ -19,6 +21,7 @@ import { profile } from '../data/profile';
     <Stats />
     <Work />
     <Path />
+    {github && <Activity gh={github} />}
     <Builds />
   </main>
   <Contact />
