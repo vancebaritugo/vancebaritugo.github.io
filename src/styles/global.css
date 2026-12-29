@@ -413,3 +413,33 @@ html:not(.recruiter) .if-recruiter {
 .mac .k-mac {
   display: inline;
 }
+
+/* --------------------------------------------------------- cheat mode */
+/* The Konami code (see scripts/achievements.ts) cycles the accent colour. */
+@property --ac {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c6ff3d;
+}
+html.cheat {
+  animation: rainbow 6s linear infinite;
+}
+html.cheat.calm {
+  animation: none;
+  --ac: #ff6bd6;
+}
+@keyframes rainbow {
+  0%,
+  100% {
+    --ac: #c6ff3d;
+  }
+  25% {
+    --ac: #3df2ff;
+  }
+  50% {
+    --ac: #ff6bd6;
+  }
+  75% {
+    --ac: #ffb23d;
+  }
+}

@@ -6,6 +6,8 @@
 import { run, type Line, type TermData } from '../lib/terminal';
 import { toggleMotion, toggleRecruiter } from './prefs';
 import { copyEmail } from './copy';
+import { achievementLines } from './achievements';
+import { isTyping } from './typing';
 
 export function initPalette() {
   const dialog = document.querySelector<HTMLDialogElement>('#palette');
@@ -57,6 +59,7 @@ export function initPalette() {
     render();
     dialog!.showModal();
     input.focus();
+    document.dispatchEvent(new CustomEvent('palette-open'));
   }
 
   function close() {
@@ -87,6 +90,7 @@ export function initPalette() {
     print([{ text: `$ ${cmdLine}`, tone: 'ac' }]);
     const res = run(cmdLine, data);
     print(res.lines);
+    document.dispatchEvent(new CustomEvent('term', { detail: cmdLine }));
     input.value = '>';
     switch (res.effect?.kind) {
       case 'clear':
@@ -97,6 +101,9 @@ export function initPalette() {
         break;
       case 'go':
         go(res.effect.to);
+        break;
+      case 'achievements':
+        print(achievementLines());
         break;
       case 'toggle':
         if (res.effect.what === 'motion') toggleMotion();
@@ -119,6 +126,10 @@ export function initPalette() {
       case 'copy':
         void copyEmail();
         close();
+        break;
+      case 'achievements':
+        close();
+        document.dispatchEvent(new CustomEvent('open-achievements'));
         break;
       case 'terminal':
         input.value = '>';
@@ -168,11 +179,6 @@ export function initPalette() {
     if (e.target === dialog) close();
   });
 
-  /** True while the visitor is typing somewhere a key press means a character. */
-  const typing = (t: EventTarget | null) =>
-    t instanceof HTMLElement &&
-    (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-
   document.addEventListener('keydown', (e) => {
     // `code` is the physical key, so this also works on non-Latin layouts.
     if (
@@ -185,7 +191,7 @@ export function initPalette() {
       else open();
       return;
     }
-    if (dialog.open || e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
+    if (dialog.open || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
     if (e.key === '`') {
       e.preventDefault();
       open('>');

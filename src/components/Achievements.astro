@@ -1,0 +1,463 @@
+---
+/**
+ * The game layer: a trophy button in the corner, a panel of achievements and
+ * toasts. Entirely optional. It's hidden without JavaScript and in recruiter
+ * mode, it never covers content, and nothing on the site is locked behind it.
+ * The panel is a native popover, so Esc and clicking outside close it with no
+ * script.
+ */
+import { achievements, ranks, totalXp, xpFor } from '../data/achievements';
+import { profile } from '../data/profile';
+---
+
+<div class="ach hide-recruiter" data-ach>
+  <div id="ach-panel" class="panel" popover aria-labelledby="ach-title">
+    <div class="head">
+      <div>
+        <p id="ach-title" class="mono kick">
+          Achievements · <span data-count>0</span>/{achievements.length}
+        </p>
+        <p class="rank" data-rank>{ranks[0].title}</p>
+        <p class="mono xp"><span data-xp>0</span> / {totalXp} XP · <span data-next></span></p>
+      </div>
+      <button type="button" class="mono close" popovertarget="ach-panel" popovertargetaction="hide">
+        esc ✕
+      </button>
+    </div>
+    <div class="bar" aria-hidden="true">
+      <span class="fill"></span>
+      {
+        ranks
+          .slice(1, -1)
+          .map((r) => <span class="tick" style={`--at: ${r.xp / totalXp}`} title={r.title} />)
+      }
+    </div>
+
+    <div class="won">
+      <b>You made Lead Engineer.</b>
+      <span>It took me six years; you did it in one visit. Thanks for exploring every corner.</span>
+      <a href={`mailto:${profile.email}`} class="mono">Say hi → {profile.email}</a>
+    </div>
+
+    <ul class="list">
+      {
+        achievements.map((a) => (
+          <li data-id={a.id} class={`t-${a.tier}`}>
+            <span class="badge" aria-hidden="true">
+              <svg class="lock" viewBox="0 0 24 24">
+                <rect x="5" y="11" width="14" height="10" rx="2" />
+                <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+              </svg>
+              <svg class="cup" viewBox="0 0 24 24">
+                <path d="M7 4h10v5a5 5 0 0 1-10 0z" />
+                <path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8" />
+              </svg>
+            </span>
+            <span class="txt">
+              {a.hint ? (
+                <>
+                  <b class="secret">???</b>
+                  <b class="reveal">{a.title}</b>
+                  <span class="secret">{a.hint}</span>
+                  <span class="reveal">{a.description}</span>
+                </>
+              ) : (
+                <>
+                  <b>{a.title}</b>
+                  <span>{a.description}</span>
+                </>
+              )}
+              <span class="sr-only">
+                , <span class="state">locked</span>
+              </span>
+            </span>
+            <span class="mono tier">
+              {a.tier} · {xpFor[a.tier]}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="foot mono">
+      <span>Saved in this browser only</span>
+      <button type="button" data-reset>reset progress</button>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="hud mono"
+    popovertarget="ach-panel"
+    aria-expanded="false"
+    aria-controls="ach-panel"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 4h10v5a5 5 0 0 1-10 0z"></path>
+      <path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"></path>
+    </svg>
+    <span><span data-count>0</span>/{achievements.length}</span>
+    <span class="sr-only">achievements unlocked. Show achievements.</span>
+  </button>
+
+  {/* Polite, so a toast never interrupts a screen-reader user mid-sentence. */}
+  <div class="toasts" aria-live="polite"></div>
+</div>
+
+<style>
+  .ach {
+    --p: 0;
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 6;
+  }
+  :global(html:not(.js)) .ach {
+    display: none;
+  }
+
+  /* -------------------------------------------------------------- HUD */
+  .hud {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgb(17 19 25 / 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--fg);
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+    transition:
+      border-color 0.2s,
+      transform 0.2s var(--ease);
+  }
+  .hud:hover {
+    border-color: var(--line-2);
+    transform: translateY(-2px);
+  }
+  .hud svg,
+  .badge svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--ac);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .complete .hud {
+    border-color: var(--ac);
+  }
+  :global(.hud.bump) {
+    animation: bump 0.6s var(--ease);
+  }
+  @keyframes bump {
+    30% {
+      transform: scale(1.18) rotate(-6deg);
+      border-color: var(--ac);
+    }
+  }
+
+  /* ------------------------------------------------------------ panel */
+  .panel {
+    position: fixed;
+    inset: auto 20px 76px auto;
+    margin: 0;
+    width: min(400px, calc(100vw - 40px));
+    max-height: min(620px, calc(100dvh - 120px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 20px;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    background: var(--bg-2);
+    color: var(--fg);
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+  }
+  .panel:popover-open {
+    animation: up 0.28s var(--ease);
+  }
+  @keyframes up {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .kick {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ac);
+  }
+  .rank {
+    margin: 6px 0 2px;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .xp {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .close {
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--dim);
+    font-size: 11px;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .close:hover {
+    color: var(--fg);
+  }
+
+  .bar {
+    position: relative;
+    height: 6px;
+    margin: 14px 0 16px;
+    border-radius: 99px;
+    background: var(--panel-hi);
+    overflow: hidden;
+  }
+  .fill {
+    position: absolute;
+    inset: 0;
+    transform-origin: left;
+    transform: scaleX(var(--p));
+    background: var(--ac);
+    border-radius: inherit;
+    transition: transform 0.6s var(--ease);
+  }
+  .tick {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--at) * 100%);
+    width: 2px;
+    background: var(--bg-2);
+  }
+
+  .won {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid var(--ac);
+    background: rgb(198 255 61 / 0.06);
+    font-size: 14px;
+    color: var(--fg-2);
+  }
+  .won b {
+    color: var(--fg);
+  }
+  .won a {
+    color: var(--ac);
+    font-size: 12px;
+  }
+  .complete .won {
+    display: flex;
+  }
+
+  /* ------------------------------------------------------------- list */
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .list li {
+    display: grid;
+    grid-template-columns: 34px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px dashed var(--line);
+    opacity: 0.55;
+  }
+  .list li.on {
+    opacity: 1;
+    border-style: solid;
+    background: var(--panel);
+  }
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--panel-hi);
+  }
+  .badge .lock {
+    stroke: var(--dim);
+  }
+  .badge .cup,
+  .on .badge .lock {
+    display: none;
+  }
+  .on .badge .cup {
+    display: block;
+  }
+  .on.t-rare .badge {
+    background: rgb(122 200 255 / 0.12);
+  }
+  .on.t-rare .badge svg {
+    stroke: #7ac8ff;
+  }
+  .on.t-epic .badge {
+    background: rgb(197 139 255 / 0.14);
+  }
+  .on.t-epic .badge svg {
+    stroke: #c58bff;
+  }
+  .on.t-secret .badge {
+    background: rgb(198 255 61 / 0.12);
+  }
+  .txt {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .txt b {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .txt > span:not(.sr-only) {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .reveal,
+  .on .secret {
+    display: none;
+  }
+  .on .reveal {
+    display: inline;
+  }
+  .tier {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  .t-rare .tier {
+    color: #7ac8ff;
+  }
+  .t-epic .tier {
+    color: #c58bff;
+  }
+  .t-secret .tier {
+    color: var(--ac);
+  }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--dimmer);
+  }
+  .foot button {
+    font: inherit;
+    color: var(--dim);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* ----------------------------------------------------------- toasts */
+  .toasts {
+    position: fixed;
+    right: 20px;
+    bottom: 76px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
+    pointer-events: none;
+  }
+  .toasts :global(.toast) {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: min(320px, calc(100vw - 40px));
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--line-2);
+    background: rgb(17 19 25 / 0.96);
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
+    animation: slide 0.35s var(--ease);
+    transition:
+      opacity 0.3s,
+      transform 0.3s;
+  }
+  .toasts :global(.toast.big) {
+    border-color: var(--ac);
+  }
+  .toasts :global(.toast.out) {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  .toasts :global(.tk) {
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ac);
+  }
+  .toasts :global(.toast b) {
+    font-size: 15px;
+  }
+  .toasts :global(.tb) {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  @keyframes slide {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  :global(.calm) .ach *,
+  :global(.calm) .toasts :global(.toast) {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  @media (max-width: 560px) {
+    .ach {
+      right: 12px;
+      bottom: 12px;
+    }
+    .panel {
+      inset: auto 12px 64px 12px;
+      width: auto;
+    }
+    .toasts {
+      right: 12px;
+      bottom: 64px;
+    }
+  }
+</style>

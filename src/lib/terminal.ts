@@ -18,7 +18,8 @@ export type Effect =
   | { kind: 'clear' }
   | { kind: 'exit' }
   | { kind: 'go'; to: string }
-  | { kind: 'toggle'; what: 'recruiter' | 'motion' };
+  | { kind: 'toggle'; what: 'recruiter' | 'motion' }
+  | { kind: 'achievements' };
 
 export type Result = { lines: Line[]; effect?: Effect };
 
@@ -43,6 +44,7 @@ const HELP = [
   '                    or a case study: payments · onboarding · …',
   'recruiter           toggle recruiter mode',
   'motion              toggle animations',
+  'achievements        your progress (there are secrets)',
   'clear · exit        (cls, dir and type work too)',
 ];
 
@@ -84,6 +86,11 @@ export function run(input: string, data: TermData): Result {
         lines: [out('toggling motion…', 'dim')],
         effect: { kind: 'toggle', what: 'motion' },
       };
+    case 'achievements':
+    case 'trophies':
+      return { lines: [], effect: { kind: 'achievements' } };
+    case 'rm':
+      return { lines: [out('rm: permission denied: this portfolio is read-only', 'err')] };
     case 'sudo':
       return { lines: [out('nice try.', 'err')] };
     default:

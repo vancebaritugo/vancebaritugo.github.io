@@ -1,6 +1,7 @@
 ---
 import { profile } from '../data/profile';
 import { withBase } from '../lib/url';
+import Achievements from '../components/Achievements.astro';
 import Palette from '../components/Palette.astro';
 import spaceGrotesk from '../assets/fonts/space-grotesk-var.woff2?url';
 import '../styles/global.css';
@@ -68,8 +69,7 @@ const person = {
       (function () {
         var r = document.documentElement;
         r.classList.add('js');
-        if (/Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent))
-          r.classList.add('mac');
+        if (/Mac|iPhone|iPad|iPod/.test(navigator.userAgent)) r.classList.add('mac');
         try {
           var view = new URLSearchParams(location.search).get('view');
           if (view === 'recruiter') localStorage.setItem('recruiter', '1');
@@ -97,6 +97,7 @@ const person = {
     <a class="skip" href="#main">Skip to content</a>
     <slot />
     <Palette />
+    <Achievements />
     <script>
       import '../scripts/site';
     </script>
