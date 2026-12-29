@@ -1,89 +1,117 @@
 # vancebaritugo.github.io
 
-Personal portfolio and resume site. Static, published to GitHub Pages at
-**https://vancebaritugo.github.io**.
+Portfolio of Vance Baritugo: a home page, four case studies and a two-page
+résumé, built with [Astro](https://astro.build) as a fully static site.
+
+The look is called _Kinetic_. It is loud: a letter-by-letter name, a pointer
+spotlight, scroll-driven reveals, animated diagrams. It is also fast. Every
+animation is CSS. The only JavaScript is about 4 KB for the ⌘K palette,
+the preference toggles and the pointer glow.
 
 ## Editing content
 
-All resume content lives in one file: **`src/data/resume.ts`**.
+All the words live in `src/data`. Pages only lay them out.
 
-The homepage, the `/resume` print route, the generated PDF and the page's
-JSON-LD structured data all read from it, so they cannot drift apart. Editing
-that file is normally the only thing you need to do.
+| File                       | What it holds                                                           |
+| -------------------------- | ----------------------------------------------------------------------- |
+| `src/data/profile.ts`      | Name, headline, links, the hero pitch, stats, stack, after-hours builds |
+| `src/data/experience.ts`   | Every job, with the full bullets, the `key` bullets and résumé bullets  |
+| `src/data/case-studies.ts` | The four case studies, including their diagrams as data                 |
 
-Anything marked `TODO:` is a placeholder waiting for real content.
+Some notes on these files:
+
+- **`key` in experience.ts** lists the bullet indexes shown in the timeline and in
+  recruiter mode. Everything else appears under _Full history_.
+- **Diagrams** are boxes and arrows on a 1000×480 grid. The helpers are in
+  `src/lib/diagram.ts`. Keep them generic: no hostnames, server or database
+  names, customer brands or ports.
+- **`tradeoffsDraft: true`** and a timeline's **`draft: true`** mark text that
+  still needs a personal pass. They show a _Draft_ tag in `pnpm dev` only and
+  never in the built site.
 
 ## Commands
 
-| Command          | What it does                                                |
-| ---------------- | ----------------------------------------------------------- |
-| `pnpm install`   | Install dependencies (Node 22+, pnpm)                       |
-| `pnpm dev`       | Dev server on http://localhost:4321                         |
-| `pnpm build`     | Build to `dist/`, then regenerate `resume.pdf` and `og.png` |
-| `pnpm preview`   | Serve the built output                                      |
-| `pnpm typecheck` | `astro check`                                               |
-| `pnpm format`    | Prettier write                                              |
+| Command          | What it does                                                    |
+| ---------------- | --------------------------------------------------------------- |
+| `pnpm dev`       | Local dev server at http://localhost:4321                       |
+| `pnpm build`     | Build, then render the PDFs and OG cards, then check the budget |
+| `pnpm preview`   | Serve `dist/`                                                   |
+| `pnpm typecheck` | `astro check`                                                   |
+| `pnpm format`    | Prettier (with the Astro plugin)                                |
+| `pnpm budget`    | Re-run the performance budget against an existing `dist/`       |
 
-`pnpm build` needs a Chromium for the PDF and OG card. Locally that is whatever
-`playwright install chromium` gives you; CI installs it explicitly.
+`pnpm build` needs Chromium. Locally, `pnpm exec playwright install chromium`
+once.
 
 ## How it is put together
 
-- **Astro 7** — static output, zero JavaScript by default. Every section is a
-  plain `.astro` component, so the whole page reads and prints with JS disabled.
-- **Tailwind CSS 4** — theme tokens are defined once in `src/styles/global.css`
-  under `@theme inline`. Colours are semantic (`--color-text-muted`, not a
-  palette step), which is what lets a single class respond to a theme swap.
-- **Interactivity is opt-in.** The only React island is the ⌘K command palette,
-  hydrated with `client:idle`. The theme toggle, scroll reveals, pointer
-  effects and smooth scrolling are small vanilla modules in `src/scripts/`.
+- **No framework runtime.** There's no React, Tailwind or animation library.
+  Components are `.astro` files with scoped CSS. The design tokens are
+  in `src/styles/global.css`.
+- **Interactivity without JavaScript.** These are all radio or checkbox inputs
+  styled with `:has()`:
+  - the work tabs
+  - the timeline stops
+  - _Timeline / Full history_
+  - _Show all highlights_
+  - the diagram's _Current / Target_ toggle
 
-### Recruiter-facing and game features
+  Browsers without `:has()` just show everything.
 
-- **Impact strip and case studies.** `highlights` and `caseStudies` in
-  `resume.ts`. Case studies must only restate what the experience bullets
-  already claim; they expand with native `<details>`, so they work without JS.
-- **Skill evidence.** `src/lib/evidence.ts` matches every skill against the
-  bullets, projects and case studies at build time. A skill with matches becomes
-  a button that opens its proof; one without stays a plain chip. Add phrases to
-  `skillAliases` when a skill is proven by different wording.
-- **60-second view.** `data-view="brief"` on `<html>`, applied before paint.
-  Anything with `.brief-hide` disappears; each role's `key` bullets survive.
-- **Achievements.** `src/data/achievements.ts` + `src/scripts/achievements.ts`.
-  Optional, localStorage-only, and nothing on the page is gated behind it. Other
-  modules unlock things by dispatching an `achievement` DOM event. The Konami
-  code (or five taps on the name) toggles `html.cheat-mode`.
+- **Motion is CSS only:**
+  - Scroll-driven animations (`animation-timeline: view()`)
+  - `@property` counters
+  - `offset-path` packets moving along the diagram wires
+  - Cross-page View Transitions
 
-- **Terminal mode.** Type `>` in the ⌘K palette, or press `` ` `` anywhere.
-  `src/lib/terminal.ts` is a pure interpreter over a virtual filesystem built
-  from `resume.ts` (`ls`, `cat`, `grep`, `open`…), returning output plus side
-  effects; `Terminal.tsx` only renders them, and is lazy-loaded so the palette
-  stays light. Add a command by adding an entry to `commands`.
+  Content always starts visible and only animates _from_ a hidden state, so
+  nothing gets stuck at `opacity: 0`.
 
-### Deliberate decisions worth keeping
+- **Preferences** are classes on `<html>`, set before first paint:
+  - `calm`: motion off. Set by the Motion toggle or `prefers-reduced-motion`.
+  - `recruiter`: key results only, motion off.
 
-- **The theme is applied by a blocking inline script** in `src/layouts/Base.astro`,
-  before first paint. Making it async or deferred reintroduces a flash of the
-  wrong theme.
-- **`client:idle` carries an explicit timeout.** The hero's WebGL loop runs a
-  permanent `requestAnimationFrame`, which can starve `requestIdleCallback`
-  indefinitely — without the timeout the palette may never hydrate, and on
-  mobile the palette _is_ the navigation.
-- **The hero canvas starts on idle**, after the interactive layer. Decorative
-  animation must not delay the palette becoming usable.
-- **Everything degrades.** No WebGL, no JavaScript, or `prefers-reduced-motion`
-  each leave a complete, readable page — the CSS gradient stands in for the
-  canvas, and reveals never leave content stuck at `opacity: 0`.
-- **Print headings drop their letter-spacing.** Tracked-out uppercase makes
-  Chromium emit one glyph run per letter, so a heading extracts from the PDF as
-  `E X P E R I E N C E`, which résumé parsers cannot read.
+  Both are stored in `localStorage`. `?view=recruiter` and `?view=full` set
+  recruiter mode from a link.
+
+- **⌘K / Ctrl+K** opens the command palette. Type `>` to switch it into a small
+  terminal (`help`, `ls`, `cat`, `open`, …). The interpreter is a pure
+  function in `src/lib/terminal.ts`.
+- **Résumé.** `/resume` (US Letter) and `/resume/a4` are fixed-size print
+  pages, rendered to `public/resume.pdf` and `public/resume-a4.pdf` by
+  `scripts/generate-assets.mjs`. If either sheet overflows its page, the
+  build fails. The same script screenshots `/og-card/*` into `public/og*.png`,
+  then removes those pages from the output.
+- **Performance budget.** `scripts/check-budget.mjs` fails the build if any
+  page goes over these limits (all gzipped):
+
+  | What                       | Limit  |
+  | -------------------------- | ------ |
+  | HTML, including inline CSS | 32 KB  |
+  | JavaScript                 | 12 KB  |
+  | Fonts                      | 80 KB  |
+  | Total                      | 120 KB |
+
+  Pages currently come in at about 84 KB.
 
 ## Deployment
 
-Pushing to `main` runs `.github/workflows/deploy.yml`: typecheck → format check
-→ build → generate PDF and OG image → publish to Pages.
+Pushing to `main` runs `.github/workflows/deploy.yml`, which does these steps
+in order:
 
-One-time setup in repo **Settings → Pages → Source: GitHub Actions**.
+1. typecheck
+2. format check
+3. build, render the PDFs and OG cards, check the budget
+4. publish to GitHub Pages
 
-For a custom domain later: add `public/CNAME` containing the domain, point a
-DNS `CNAME` at `vancebaritugo.github.io`, and set `SITE_URL` in the workflow.
+The generated PDFs and images are committed too, so `pnpm dev` has them.
+
+One-time setup: **Settings → Pages → Source: GitHub Actions**.
+
+These are optional repository variables, under **Settings → Secrets and
+variables → Actions → Variables**:
+
+| Variable      | Effect                                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `SITE_URL`    | A custom domain, e.g. `https://example.com`. Also add `public/CNAME` containing the bare domain, and point a DNS `CNAME` at `vancebaritugo.github.io`. |
+| `GOATCOUNTER` | A [GoatCounter](https://www.goatcounter.com) site code. This turns on cookie-less analytics. Leave it unset for no analytics.                          |

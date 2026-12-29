@@ -1,0 +1,432 @@
+---
+/**
+ * Experience, two ways: a five-stop timeline (pick a stop, optionally expand
+ * every highlight) or the full history. Both are radio/checkbox driven, so
+ * they work without JavaScript. Recruiter mode forces the full history,
+ * trimmed to each role's key results.
+ */
+import { experience, period } from '../../data/experience';
+
+const stops = [...experience].reverse(); // oldest → newest, left to right
+const last = stops.length - 1;
+
+// For stop k: show its panel, fill its node, and mark the earlier nodes as passed.
+const rules = stops
+  .map((_, k) =>
+    [
+      `.path:has(#st-${k}:checked) .sp-${k}{display:flex}`,
+      `.path:has(#st-${k}:checked) .nd-${k}{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}`,
+      `.path:has(#st-${k}:checked) .nl-${k}{color:var(--ac)}`,
+      ...stops
+        .slice(0, k)
+        .map(
+          (_, j) =>
+            `.path:has(#st-${k}:checked) .nd-${j}{background:var(--panel-hi);border-color:var(--ac)}`,
+        ),
+    ].join(''),
+  )
+  .join('');
+---
+
+<Fragment set:html={`<style>${rules}</style>`} />
+
+<section id="path" class="sec">
+  <div class="wrap inner path">
+    <div class="head">
+      <h2 class="h2 rv">From PLCs<br />to the cloud</h2>
+      <fieldset class="seg hide-recruiter">
+        <legend>How to show experience</legend>
+        <input type="radio" name="xp-view" id="xp-timeline" checked />
+        <label for="xp-timeline">Timeline</label>
+        <input type="radio" name="xp-view" id="xp-full" />
+        <label for="xp-full">Full history</label>
+      </fieldset>
+    </div>
+
+    <div class="timeline">
+      <fieldset class="stops">
+        <legend class="sr-only">Career stage</legend>
+        <div class="track">
+          <span class="rail" aria-hidden="true"></span>
+          <span class="rail fill" aria-hidden="true"></span>
+          {
+            stops.map((job, k) => (
+              <>
+                <input type="radio" name="stage" id={`st-${k}`} checked={k === last} />
+                <label for={`st-${k}`} class="stop">
+                  <span class={`node mono nd-${k}`}>0{k + 1}</span>
+                  <span class="year mono">{job.start.slice(0, 4)}</span>
+                  <span class={`stage nl-${k}`}>{job.stage}</span>
+                </label>
+              </>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <input type="checkbox" id="more" class="more-box" />
+      {
+        stops.map((job, k) => (
+          <article class={`card stage-card swap sp-${k}`}>
+            <div class="who">
+              <span class="mono when">{period(job)}</span>
+              <h3>{job.role}</h3>
+              <span class="co">{job.company}</span>
+              <span class="mono loc">{job.location}</span>
+            </div>
+            <div class="what">
+              {job.summary && <p class="summary nk-block">{job.summary}</p>}
+              <ul class="bullets">
+                {job.bullets.map((b, i) => (
+                  <li class={job.key.includes(i) ? '' : 'nk'}>{b}</li>
+                ))}
+              </ul>
+              <div class="chips nk-block">
+                {job.tech.map((t) => (
+                  <span class="chip">{t}</span>
+                ))}
+              </div>
+              {job.bullets.length > job.key.length && (
+                <label for="more" class="more mono btn">
+                  <span class="show">Show all {job.bullets.length} highlights ↓</span>
+                  <span class="hide">Show fewer ↑</span>
+                </label>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <ol class="history" id="history">
+      {
+        experience.map((job, k) => (
+          <li>
+            <div class="spine" aria-hidden="true">
+              <span class={k === 0 ? 'pip now' : 'pip'} />
+              <span class="line" />
+            </div>
+            <article class="entry">
+              <div class="who">
+                <span class="mono when">{period(job)}</span>
+                <h3>{job.role}</h3>
+                <span class="co">{job.company}</span>
+                <span class="mono loc">{job.location}</span>
+              </div>
+              <div class="what">
+                {job.summary && <p class="summary hide-recruiter">{job.summary}</p>}
+                <ul class="bullets">
+                  {job.bullets.map((b, i) => (
+                    <li class={job.key.includes(i) ? '' : 'hide-recruiter'}>{b}</li>
+                  ))}
+                </ul>
+                <div class="chips">
+                  {job.tech.map((t) => (
+                    <span class="chip">{t}</span>
+                  ))}
+                </div>
+              </div>
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .sec {
+    border-top: 1px solid var(--rule);
+  }
+  .inner {
+    padding-top: 80px;
+    padding-bottom: 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    justify-content: space-between;
+    align-items: end;
+  }
+
+  /* Which view is showing. Recruiter mode always gets the full history. */
+  .history {
+    display: none;
+  }
+  .path:has(#xp-full:checked) .timeline {
+    display: none;
+  }
+  .path:has(#xp-full:checked) .history {
+    display: flex;
+  }
+  :global(.recruiter) .timeline {
+    display: none !important;
+  }
+  :global(.recruiter) .history {
+    display: flex !important;
+  }
+  @supports not selector(:has(*)) {
+    .history {
+      display: flex;
+    }
+  }
+
+  /* ---------------------------------------------------------- timeline */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .stops {
+    border: 0;
+    margin: 0;
+    padding: 8px 4px 4px;
+    overflow-x: auto;
+  }
+  .track {
+    position: relative;
+    min-width: 640px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .track input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .rail {
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    top: 22px;
+    height: 2px;
+    background: var(--line);
+  }
+  .rail.fill {
+    background: var(--ac);
+    transform-origin: left;
+  }
+  @supports (animation-timeline: view()) {
+    .rail.fill {
+      animation: grow linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 55%;
+    }
+  }
+  .stop {
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: start;
+  }
+  .node {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--line-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    transition:
+      transform 0.3s var(--ease),
+      background 0.3s;
+  }
+  .stop:hover .node {
+    transform: scale(1.18);
+  }
+  input:focus-visible + .stop .node {
+    outline: 2px solid var(--ac);
+    outline-offset: 3px;
+  }
+  .year {
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .stage {
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  .more-box {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: clamp(24px, 3vw, 32px);
+    display: none;
+    flex-wrap: wrap;
+    gap: 24px 48px;
+  }
+  @supports not selector(:has(*)) {
+    .card {
+      display: flex;
+    }
+  }
+  .nk,
+  .nk-block {
+    display: none !important;
+  }
+  .path:has(#more:checked) .nk {
+    display: flex !important;
+  }
+  .path:has(#more:checked) .nk-block {
+    display: flex !important;
+  }
+  .path:has(#more:checked) p.nk-block {
+    display: block !important;
+  }
+  .more .hide,
+  .path:has(#more:checked) .more .show {
+    display: none;
+  }
+  .path:has(#more:checked) .more .hide {
+    display: inline;
+  }
+  .more {
+    align-self: start;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ac);
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    padding: 0 18px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .more-box:focus-visible ~ .card .more {
+    outline: 2px solid var(--ac);
+    outline-offset: 3px;
+  }
+
+  /* --------------------------------------------------- shared card parts */
+  .who {
+    flex: 1 1 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .when {
+    font-size: 13px;
+    color: var(--ac);
+  }
+  h3 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .co {
+    font-size: 17px;
+    color: var(--muted);
+  }
+  .loc {
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .what {
+    flex: 2 1 420px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .summary {
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .bullets {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .bullets li {
+    display: flex;
+    gap: 14px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--fg-2);
+  }
+  .bullets li::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    margin-top: 9px;
+    flex: 0 0 6px;
+    border-radius: 50%;
+    background: var(--ac);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ------------------------------------------------------- full history */
+  .history {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    flex-direction: column;
+  }
+  .history li {
+    display: flex;
+    gap: 28px;
+  }
+  .spine {
+    flex: 0 0 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .pip {
+    width: 14px;
+    height: 14px;
+    margin-top: 10px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--ac);
+  }
+  .pip.now {
+    background: var(--ac);
+  }
+  .spine .line {
+    flex: 1;
+    width: 2px;
+    background: var(--line);
+  }
+  .entry {
+    flex: 1;
+    min-width: 0;
+    padding-bottom: 40px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+  }
+  .entry h3 {
+    font-size: 26px;
+  }
+  @media (max-width: 560px) {
+    .history li {
+      gap: 16px;
+    }
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+import { resumePdf } from '../lib/url';
+---
+
+<div class="rbar if-recruiter">
+  <div class="wrap row">
+    <span class="msg">Recruiter mode · key results only, motion off</span>
+    <span class="acts">
+      <a href={resumePdf.letter} download={resumePdf.name}>Résumé PDF ↓</a>
+      <button type="button" data-toggle="recruiter" aria-label="Exit recruiter mode">Exit ✕</button>
+    </span>
+  </div>
+</div>
+
+<style>
+  .rbar {
+    background: var(--ac);
+    color: var(--on-ac);
+  }
+  .row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+  }
+  .msg {
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .acts {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    flex: none;
+  }
+  a,
+  button {
+    color: var(--on-ac);
+    font: 700 14px var(--sans);
+    padding: 12px 10px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  a:hover,
+  button:hover {
+    color: var(--on-ac);
+    text-decoration: underline;
+  }
+  :focus-visible {
+    outline-color: var(--on-ac);
+  }
+</style>

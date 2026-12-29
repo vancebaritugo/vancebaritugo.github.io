@@ -1,0 +1,379 @@
+---
+/**
+ * The two-page résumé, as fixed-size sheets. /resume (US Letter) and
+ * /resume/a4 render this, and scripts/generate-assets.mjs prints each to PDF,
+ * so the downloads always match the site's data.
+ *
+ * Headings use no letter-spacing on purpose: tracked-out text extracts from a
+ * PDF as "E X P E R I E N C E", which résumé parsers can't read.
+ */
+import { profile, resumeImpact as impact } from '../../data/profile';
+import {
+  certifications,
+  education,
+  experience,
+  languages,
+  period,
+  sideProjects,
+  skills,
+} from '../../data/experience';
+import inter from '../../assets/fonts/inter-var.woff2?url';
+import grotesk from '../../assets/fonts/space-grotesk-var.woff2?url';
+
+interface Props {
+  paper: 'letter' | 'a4';
+}
+const { paper } = Astro.props;
+
+const site = new URL(import.meta.env.BASE_URL, Astro.site).href
+  .replace(/^https?:\/\//, '')
+  .replace(/\/$/, '');
+const strip = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+// Page 1 carries the two most recent roles; the rest continue on page 2.
+const firstPage = experience.slice(0, 2);
+const secondPage = experience.slice(2);
+---
+
+<Fragment
+  set:html={`<style>@font-face{font-family:'Inter';font-weight:100 900;font-display:block;src:url(${inter}) format('woff2')}@font-face{font-family:'Space Grotesk';font-weight:300 700;font-display:block;src:url(${grotesk}) format('woff2')}@page{size:${paper === 'a4' ? 'A4' : 'letter'};margin:0}</style>`}
+/>
+
+<div class:list={['doc', paper]}>
+  <article class="sheet">
+    <header class="top">
+      <div class="name-row">
+        <h1>{profile.name}</h1>
+        {profile.available && <span class="avail">Open to new opportunities</span>}
+      </div>
+      <p class="role">{profile.headline}</p>
+      <p class="contact">
+        <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        <span>{profile.location}</span>
+        <a href={`https://${site}`}>{site}</a>
+        <a href={profile.github}>{strip(profile.github)}</a>
+        <a href={profile.linkedin}>{strip(profile.linkedin)}</a>
+      </p>
+    </header>
+
+    <section>
+      <h2>Summary</h2>
+      <p>{profile.summary}</p>
+    </section>
+
+    <section class="impact" aria-label="Selected impact">
+      {
+        impact.map((s) => (
+          <div>
+            <div class="iv">{s.v}</div>
+            <div class="il">{s.l}</div>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="xp">
+      <h2>Experience</h2>
+      {
+        firstPage.map((job) => (
+          <article class="job">
+            <div class="jt">
+              <h3>
+                {job.role} · {job.company}
+              </h3>
+              <span class="when">{period(job, '–')}</span>
+            </div>
+            {job.resume.meta && <div class="meta">{job.resume.meta}</div>}
+            <ul>
+              {job.resume.bullets.map((b) => (
+                <li>{b}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </section>
+
+    <footer class="pf"><span>{profile.name} · Résumé</span><span>Page 1 of 2</span></footer>
+  </article>
+
+  <article class="sheet">
+    <section class="xp">
+      <h2 class="ruled">Experience, continued</h2>
+      {
+        secondPage.map((job) => (
+          <article class="job">
+            <div class="jt">
+              <h3>
+                {job.role} · {job.company}
+              </h3>
+              <span class="when">{period(job, '–')}</span>
+            </div>
+            {job.resume.meta && <div class="meta">{job.resume.meta}</div>}
+            <ul>
+              {job.resume.bullets.map((b) => (
+                <li>{b}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </section>
+
+    <section>
+      <h2 class="thin">Skills</h2>
+      <div class="skills">
+        {
+          skills.map((s) => (
+            <>
+              <span class="sg">{s.group}</span>
+              <span>{s.items}</span>
+            </>
+          ))
+        }
+      </div>
+    </section>
+
+    <section>
+      <h2 class="thin">Projects</h2>
+      <div class="projects">
+        {
+          sideProjects.map((p) => (
+            <div>
+              <div class="pn">{p.name}</div>
+              <div>{p.blurb}</div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="trio">
+      <div>
+        <h2 class="thin">Education</h2>
+        <div class="strong">{education.degree}</div>
+        <div>{education.school} · {education.years}</div>
+      </div>
+      <div>
+        <h2 class="thin">Certifications</h2>
+        {certifications.map((c) => <div>{c}</div>)}
+      </div>
+      <div>
+        <h2 class="thin">Languages</h2>
+        {languages.map((l) => <div>{l}</div>)}
+      </div>
+    </section>
+
+    <footer class="pf">
+      <span>Case studies and full history: {site}</span><span>Page 2 of 2</span>
+    </footer>
+  </article>
+</div>
+
+<style>
+  .doc {
+    --w: 816px;
+    --h: 1056px;
+    --accent: #3f6212;
+    --ink: #111418;
+    --soft: #3d4450;
+    --rule-c: #c9ced6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+  }
+  .doc.a4 {
+    --w: 794px;
+    --h: 1123px;
+  }
+  .sheet {
+    width: var(--w);
+    height: var(--h);
+    padding: 52px 64px 40px;
+    background: #fff;
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgb(0 0 0 / 0.45);
+  }
+  .a4 .sheet {
+    padding: 56px 58px 48px;
+  }
+  a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  h1,
+  h2,
+  .iv {
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .top {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .name-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+  h1 {
+    font-size: 32px;
+    line-height: 1.1;
+    font-weight: 700;
+  }
+  .avail {
+    font-size: 12px;
+    color: var(--soft);
+  }
+  .role {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .contact {
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: var(--soft);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  h2 {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  h2.ruled {
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--ink);
+  }
+  h2.thin {
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--rule-c);
+  }
+  .impact {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--rule-c);
+    border-bottom: 1px solid var(--rule-c);
+  }
+  .impact > div {
+    padding: 10px 12px;
+    border-left: 1px solid var(--rule-c);
+  }
+  .impact > div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .impact > div:last-child {
+    padding-right: 0;
+  }
+  .iv {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .il {
+    font-size: 12px;
+    color: var(--soft);
+    line-height: 1.3;
+  }
+  .xp {
+    gap: 10px;
+  }
+  .job {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .jt {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: baseline;
+  }
+  h3 {
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+  .when {
+    font-size: 12.5px;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .meta {
+    font-size: 12.5px;
+    color: var(--soft);
+  }
+  ul {
+    margin: 2px 0 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .skills {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 4px 16px;
+  }
+  .sg,
+  .strong {
+    font-weight: 600;
+  }
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .pn {
+    font-weight: 700;
+  }
+  .trio {
+    display: grid;
+    grid-template-columns: 1.15fr 1.2fr 1fr;
+    gap: 20px;
+  }
+  .trio > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pf {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #5a626e;
+    border-top: 1px solid var(--rule-c);
+    padding-top: 8px;
+  }
+
+  @media print {
+    .doc {
+      gap: 0;
+    }
+    .sheet {
+      box-shadow: none;
+      break-after: page;
+    }
+    .sheet:last-child {
+      break-after: auto;
+    }
+  }
+</style>

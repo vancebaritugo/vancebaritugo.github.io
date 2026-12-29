@@ -1,0 +1,120 @@
+---
+import MotionToggle from '../MotionToggle.astro';
+import RecruiterBar from '../RecruiterBar.astro';
+---
+
+<header class="site">
+  <div class="wrap row">
+    <a href="#top" class="logo">vance<span>.</span></a>
+    <nav aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#path">Path</a>
+      <a href="#builds" class="hide-recruiter">Builds</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="tools">
+      <button type="button" class="pill btn" data-open-palette aria-haspopup="dialog">
+        Search <kbd>⌘K</kbd>
+      </button>
+      <button type="button" class="pill btn" data-toggle="recruiter" aria-pressed="false">
+        <span class="switch" aria-hidden="true"><span></span></span>Recruiter<span class="long"
+          >&nbsp;mode</span
+        >
+      </button>
+      <MotionToggle />
+    </div>
+  </div>
+  <RecruiterBar />
+</header>
+
+<style>
+  .site {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: rgb(10 11 15 / 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rule);
+    view-transition-name: site-header;
+  }
+  .row {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+  .logo span {
+    color: var(--ac);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: 15px;
+  }
+  nav a {
+    text-decoration: none;
+    padding: 12px 14px;
+  }
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .switch {
+    width: 28px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--line-2);
+    position: relative;
+    display: inline-block;
+  }
+  .switch span {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--fg);
+    transition: left 0.2s;
+  }
+  :global(.recruiter) .switch {
+    background: var(--ac);
+  }
+  :global(.recruiter) .switch span {
+    left: 14px;
+    background: var(--on-ac);
+  }
+  @media (max-width: 900px) {
+    nav {
+      display: none;
+    }
+  }
+  @media (max-width: 560px) {
+    .row {
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+    .long,
+    .tools :global(kbd) {
+      display: none;
+    }
+    .tools {
+      gap: 6px;
+    }
+    .tools :global(.pill) {
+      padding: 0 12px;
+    }
+  }
+</style>

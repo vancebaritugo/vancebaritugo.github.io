@@ -1,0 +1,223 @@
+---
+import { profile } from '../../data/profile';
+import { resumePdf } from '../../lib/url';
+
+let i = 0;
+const words = profile.nameWords.map((w) => [...w].map((ch) => ({ ch, i: i++ })));
+const ticks = [...profile.builds, profile.builds[0]];
+---
+
+<section id="top" class="hero" data-track>
+  <div class="dots" aria-hidden="true"></div>
+  <div class="dots hot" aria-hidden="true"></div>
+  <div class="wrap inner">
+    <div class="meta mono">
+      {
+        profile.available && (
+          <span class="avail">
+            <span class="pulse" aria-hidden="true" />
+            Open to new opportunities
+          </span>
+        )
+      }
+      <span>{profile.headline} · {profile.shortLocation}</span>
+    </div>
+
+    <h1 aria-label={profile.shortName}>
+      {
+        words.map((letters) => (
+          <span class="line" aria-hidden="true">
+            {letters.map((l) => (
+              <span class="ltr" style={`--i: ${l.i}`}>
+                {l.ch}
+              </span>
+            ))}
+          </span>
+        ))
+      }
+    </h1>
+
+    <div class="lower">
+      <p class="builds">
+        I build <span class="sr-only">{profile.builds.join(', ')}</span><span
+          class="tickbox"
+          aria-hidden="true"><span class="tick">{ticks.map((t) => <span>{t}</span>)}</span></span
+        >
+      </p>
+      <div class="side">
+        <p class="pitch">{profile.pitch}</p>
+        <div class="ctas">
+          <a href="#work" class="cta btn">See the work ↓</a>
+          <a href={resumePdf.letter} download={resumePdf.name} class="ghost btn">Résumé PDF</a>
+        </div>
+      </div>
+    </div>
+    <span class="hint mono hide-recruiter" aria-hidden="true"
+      >↖ move your cursor across the grid</span
+    >
+  </div>
+</section>
+
+<style>
+  .hero {
+    border-bottom: 1px solid var(--rule);
+  }
+  .inner {
+    position: relative;
+    padding-top: 72px;
+    padding-bottom: 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .avail {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 14px;
+    background: var(--bg);
+  }
+  .pulse {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ac);
+  }
+  .pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--ac);
+    animation: pulse 1.8s ease-out infinite;
+  }
+  @keyframes pulse {
+    to {
+      transform: scale(3.2);
+      opacity: 0;
+    }
+  }
+
+  h1 {
+    font-weight: 700;
+    font-size: clamp(64px, 13vw, 184px);
+    line-height: 0.86;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+  .line {
+    display: block;
+    white-space: nowrap;
+  }
+  .ltr {
+    display: inline-block;
+    animation: rise 0.9s var(--ease) both;
+    animation-delay: calc(var(--i) * 45ms + 80ms);
+    transition:
+      transform 0.25s,
+      color 0.25s;
+  }
+  .ltr:hover {
+    transform: translateY(-0.1em) rotate(-5deg);
+    color: var(--ac);
+  }
+
+  .lower {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px 56px;
+    align-items: end;
+    justify-content: space-between;
+  }
+  .builds {
+    font-size: clamp(30px, 3.4vw, 48px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+  }
+  .tickbox {
+    display: inline-block;
+    height: 1.15em;
+    overflow: hidden;
+    vertical-align: bottom;
+    color: var(--ac);
+  }
+  .tick {
+    display: flex;
+    flex-direction: column;
+    animation: tick 10s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+  }
+  .tick span {
+    line-height: 1.15em;
+    height: 1.15em;
+    white-space: nowrap;
+  }
+  /* Four phrases plus the first again, so the loop wraps seamlessly. */
+  @keyframes tick {
+    0%,
+    20% {
+      transform: translateY(0);
+    }
+    25%,
+    45% {
+      transform: translateY(-20%);
+    }
+    50%,
+    70% {
+      transform: translateY(-40%);
+    }
+    75%,
+    95% {
+      transform: translateY(-60%);
+    }
+    100% {
+      transform: translateY(-80%);
+    }
+  }
+  .side {
+    flex: 0 1 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .pitch {
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--dim);
+  }
+  @media (hover: none) {
+    .hint {
+      display: none;
+    }
+  }
+  @media (max-width: 560px) {
+    .inner {
+      padding-top: 48px;
+      gap: 32px;
+    }
+    h1 {
+      font-size: clamp(48px, 17vw, 96px);
+    }
+  }
+</style>

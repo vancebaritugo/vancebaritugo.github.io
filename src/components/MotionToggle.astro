@@ -1,0 +1,21 @@
+---
+/** "Motion on / off" pill. aria-pressed means "motion is on". */
+---
+
+<button type="button" class="pill btn" data-toggle="motion" aria-pressed="true">
+  <span class="dot" aria-hidden="true"></span>Motion <span class="if-motion">on</span><span
+    class="if-calm">off</span
+  >
+</button>
+
+<style>
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ac);
+  }
+  :global(.calm) .dot {
+    background: var(--dimmer);
+  }
+</style>

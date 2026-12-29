@@ -1,0 +1,304 @@
+---
+/**
+ * ⌘K command palette, with a terminal behind `>`. The commands are plain links
+ * and buttons rendered here; src/scripts/palette.ts only filters and runs them.
+ */
+import { caseStudies } from '../data/case-studies';
+import { experience, period } from '../data/experience';
+import { profile } from '../data/profile';
+import type { TermData } from '../lib/terminal';
+import { caseHref, resumePdf, withBase } from '../lib/url';
+
+type Item = {
+  group: string;
+  label: string;
+  hint: string;
+  href?: string;
+  cmd?: string;
+  download?: string;
+};
+
+const items: Item[] = [
+  { group: 'Go to', label: 'Selected work', hint: '#work', href: withBase('/#work') },
+  { group: 'Go to', label: 'Experience timeline', hint: '#path', href: withBase('/#path') },
+  { group: 'Go to', label: 'After hours', hint: '#builds', href: withBase('/#builds') },
+  { group: 'Go to', label: 'Contact', hint: '#contact', href: withBase('/#contact') },
+  ...caseStudies.map((cs) => ({
+    group: 'Read',
+    label: `Case study: ${cs.card.short.replace(/ \(side project\)$/, '')}${cs.inProgress ? ' (in progress)' : ''}${cs.sideProject ? ' (side project)' : ''}`,
+    hint: cs.no,
+    href: caseHref(cs.slug),
+  })),
+  { group: 'View', label: 'recruiter', hint: 'toggle', cmd: 'recruiter' },
+  {
+    group: 'View',
+    label: 'Show full experience history',
+    hint: 'toggle',
+    href: withBase('/#history'),
+  },
+  { group: 'View', label: 'motion', hint: 'toggle', cmd: 'motion' },
+  { group: 'Action', label: 'Copy email address', hint: 'clipboard', cmd: 'copy' },
+  {
+    group: 'Action',
+    label: 'Download résumé (PDF, US Letter)',
+    hint: 'pdf',
+    href: resumePdf.letter,
+    download: resumePdf.name,
+  },
+  {
+    group: 'Action',
+    label: 'Download résumé (PDF, A4)',
+    hint: 'pdf',
+    href: resumePdf.a4,
+    download: resumePdf.name,
+  },
+  { group: 'Terminal', label: 'Open terminal mode', hint: '>', cmd: 'terminal' },
+];
+
+const term: TermData = {
+  whoami: `${profile.shortName} — ${profile.headline} · ${profile.shortLocation} · open to new opportunities`,
+  about: [
+    'From PLCs and microcontrollers to PCI-compliant payments on AWS.',
+    'Now leading the team behind Radiant Global Logistics’ Angular platforms.',
+  ],
+  contact: [
+    ['email', profile.email],
+    ['github', profile.github.replace('https://', '')],
+    ['linkedin', profile.linkedin.replace('https://www.', '').replace(/\/$/, '')],
+  ],
+  jobs: experience.map((j) => ({
+    id: j.id,
+    title: `${j.role} · ${j.company}`,
+    period: period(j),
+    key: j.key.map((i) => j.bullets[i]!),
+  })),
+  cases: caseStudies.map((cs) => ({
+    slug: cs.slug,
+    file: `${cs.slug}.md`,
+    title: cs.title,
+    metric: `${cs.metric} — ${cs.metricLabel}`,
+    summary: cs.card.challenge,
+  })),
+};
+/** Lower-case and strip accents so “resume” finds “Résumé”. */
+const fold = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+---
+
+<dialog id="palette" aria-label="Command palette" data-base={withBase('/')}>
+  <div class="box">
+    <div class="bar">
+      <span class="glyph mono" aria-hidden="true">⌘</span>
+      <label for="pal-q" class="sr-only">Search, or type &gt; for the terminal</label>
+      <input
+        id="pal-q"
+        type="text"
+        placeholder="Search, or type > for the terminal"
+        autocomplete="off"
+        spellcheck="false"
+        aria-controls="pal-list"
+      />
+      <kbd class="mono">esc</kbd>
+    </div>
+
+    <ul id="pal-list" class="list" aria-label="Commands">
+      {
+        items.map((c) => (
+          <li data-text={fold(`${c.group} ${c.label}`)}>
+            {c.href ? (
+              <a class="item" href={c.href} download={c.download}>
+                <span class="grp mono">{c.group}</span>
+                <span class="lbl">{c.label}</span>
+                <span class="hint mono">{c.hint}</span>
+              </a>
+            ) : (
+              <button class="item" type="button" data-cmd={c.cmd}>
+                <span class="grp mono">{c.group}</span>
+                <span class="lbl">
+                  {c.cmd === 'recruiter' ? (
+                    <>
+                      <span class="hide-recruiter">Recruiter mode (60-second version)</span>
+                      <span class="if-recruiter">Exit recruiter mode</span>
+                    </>
+                  ) : c.cmd === 'motion' ? (
+                    <>
+                      <span class="if-motion">Turn motion off</span>
+                      <span class="if-calm">Turn motion on</span>
+                    </>
+                  ) : (
+                    c.label
+                  )}
+                </span>
+                <span class="hint mono">{c.hint}</span>
+              </button>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="empty" hidden>No matches. Type <b>&gt;</b> to open the terminal.</p>
+
+    <div class="term mono" hidden aria-live="polite">
+      <div class="lines"><div class="dim">Type help to see what this terminal can do.</div></div>
+    </div>
+
+    <div class="foot mono">
+      <span>enter runs <span class="enter">the first match</span></span><span>esc closes</span>
+    </div>
+  </div>
+  <script
+    is:inline
+    type="application/json"
+    id="term-data"
+    set:html={JSON.stringify(term).replace(/</g, '\\u003c')}
+  />
+</dialog>
+
+<style>
+  dialog {
+    width: min(640px, calc(100% - 32px));
+    max-height: calc(100dvh - 120px);
+    margin: 96px auto auto;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+    color: var(--fg);
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.55);
+  }
+  dialog[open] {
+    animation: swap 0.35s var(--ease) both;
+  }
+  dialog::backdrop {
+    background: rgb(5 6 9 / 0.74);
+    backdrop-filter: blur(6px);
+  }
+  .box {
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .glyph {
+    color: var(--ac);
+    font-size: 16px;
+    width: 1em;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 60px;
+    background: none;
+    border: 0;
+    outline: none;
+    color: var(--fg);
+    font: 18px var(--sans);
+  }
+  input::placeholder {
+    color: var(--dim);
+  }
+  kbd {
+    font-size: 12px;
+    color: var(--dim);
+    border: 1px solid var(--line-2);
+    border-radius: 6px;
+    padding: 2px 8px;
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    overflow-y: auto;
+    min-height: 0;
+  }
+  .item {
+    width: 100%;
+    background: none;
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    text-decoration: none;
+    color: var(--fg);
+    cursor: pointer;
+  }
+  .item:hover,
+  .item:focus-visible,
+  .item.active {
+    background: var(--panel-hi);
+    color: var(--fg);
+  }
+  .item:focus-visible {
+    outline-offset: -2px;
+  }
+  .grp {
+    flex: 0 0 72px;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .lbl {
+    flex: 1;
+    font-size: 16px;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .empty {
+    padding: 20px 22px;
+    color: var(--muted);
+  }
+  .empty b {
+    color: var(--ac);
+  }
+  .term {
+    padding: 16px 20px;
+    overflow-y: auto;
+    min-height: 160px;
+    font-size: 14px;
+    line-height: 1.65;
+    background: var(--bg);
+  }
+  .term :global(div) {
+    white-space: pre-wrap;
+    color: var(--fg-2);
+  }
+  .term :global(.ac) {
+    color: var(--ac);
+  }
+  .term :global(.dim) {
+    color: var(--dim);
+  }
+  .term :global(.err) {
+    color: var(--err);
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--dim);
+  }
+  @media (max-width: 560px) {
+    dialog {
+      margin-top: 24px;
+      max-height: calc(100dvh - 48px);
+    }
+    .grp {
+      display: none;
+    }
+  }
+</style>

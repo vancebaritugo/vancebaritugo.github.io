@@ -1,0 +1,129 @@
+---
+import { profile } from '../../data/profile';
+import { resumePdf } from '../../lib/url';
+
+let i = 0;
+const words = profile.cta.map((w) => [...w].map((ch) => ({ ch, i: i++ })));
+---
+
+<footer id="contact" class="sec">
+  <div class="wrap inner">
+    <h2 class="wave" aria-label={profile.cta.join(' ')}>
+      {
+        words.map((letters) => (
+          <>
+            <span class="word" aria-hidden="true">
+              {letters.map((l) => (
+                <span class="wv" style={`--i: ${l.i}`}>
+                  {l.ch}
+                </span>
+              ))}
+            </span>{' '}
+          </>
+        ))
+      }
+    </h2>
+    <div class="links">
+      <a href={`mailto:${profile.email}`} class="cta btn mail">{profile.email}</a>
+      <button type="button" class="pill btn copy" data-copy={profile.email}>
+        <span class="idle">Copy email</span><span class="done">Copied ✓</span>
+      </button>
+      <a href={profile.github} class="btn ext">GitHub ↗</a>
+      <a href={profile.linkedin} class="btn ext">LinkedIn ↗</a>
+    </div>
+    <p class="resume">
+      Résumé:{' '}
+      <a href={resumePdf.letter} download={resumePdf.name}>PDF, US Letter</a>{' · '}
+      <a href={resumePdf.a4} download={resumePdf.name}>PDF, A4</a>
+    </p>
+    <div class="base mono">
+      <span>© {new Date().getFullYear()} {profile.shortName}</span>
+      <span>Motion is CSS only — no animation libraries · <kbd>⌘K</kbd> for the terminal</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .sec {
+    border-top: 1px solid var(--rule);
+  }
+  .inner {
+    padding-top: 96px;
+    padding-bottom: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .wave {
+    font-size: clamp(52px, 8.5vw, 128px);
+    letter-spacing: -0.05em;
+    line-height: 0.92;
+    font-weight: 700;
+  }
+  .word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .wv {
+    display: inline-block;
+  }
+  .wave:hover .wv {
+    animation: bob 0.6s ease both;
+    animation-delay: calc(var(--i) * 22ms);
+  }
+  @keyframes bob {
+    50% {
+      transform: translateY(-0.16em);
+      color: var(--ac);
+    }
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .mail {
+    font-size: 18px;
+    padding: 18px 28px;
+  }
+  .copy {
+    font-size: 14px;
+    padding: 0 20px;
+    min-height: 58px;
+  }
+  .copy .done,
+  .copy[data-copied] .idle {
+    display: none;
+  }
+  .copy[data-copied] .done {
+    display: inline;
+    color: var(--ac);
+  }
+  .ext {
+    text-decoration: none;
+    padding: 18px 16px;
+  }
+  .resume {
+    color: var(--muted);
+  }
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    border-top: 1px solid var(--rule);
+    padding-top: 20px;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  kbd {
+    font: inherit;
+  }
+  @media (max-width: 560px) {
+    .mail {
+      font-size: 16px;
+      padding: 16px 20px;
+    }
+  }
+</style>

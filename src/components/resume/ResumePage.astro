@@ -1,0 +1,100 @@
+---
+/**
+ * The page around the résumé sheets: a toolbar on screen, nothing in print.
+ * Deliberately not using Base.astro: no palette, no site script, no motion.
+ */
+import ResumeDoc from './ResumeDoc.astro';
+import { profile } from '../../data/profile';
+import { resumePdf, withBase } from '../../lib/url';
+
+interface Props {
+  paper: 'letter' | 'a4';
+}
+const { paper } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{profile.name} — Résumé</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <nav class="bar" aria-label="Résumé">
+      <a href={withBase('/')}>← {profile.shortName}</a>
+      <span class="grow"></span>
+      <a href={withBase(paper === 'a4' ? '/resume' : '/resume/a4')}
+        >View {paper === 'a4' ? 'US Letter' : 'A4'}</a
+      >
+      <a
+        class="dl"
+        href={paper === 'a4' ? resumePdf.a4 : resumePdf.letter}
+        download={resumePdf.name}>Download PDF ↓</a
+      >
+    </nav>
+    <main>
+      <ResumeDoc paper={paper} />
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  html {
+    background: #2a2f3a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body {
+    font-family: system-ui, sans-serif;
+  }
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 20px;
+    background: #0a0b0f;
+    font-size: 14px;
+  }
+  .bar a {
+    color: #f2f4f7;
+    text-decoration: none;
+    padding: 10px 12px;
+    border-radius: 999px;
+  }
+  .bar a:hover {
+    text-decoration: underline;
+  }
+  .bar .dl {
+    background: #c6ff3d;
+    color: #0a0b0f;
+    font-weight: 700;
+  }
+  .grow {
+    flex: 1;
+  }
+  main {
+    padding: 32px 16px 64px;
+    overflow-x: auto;
+  }
+  @media print {
+    html {
+      background: #fff;
+    }
+    .bar {
+      display: none;
+    }
+    main {
+      padding: 0;
+    }
+  }
+</style>
