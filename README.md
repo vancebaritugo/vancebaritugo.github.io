@@ -31,14 +31,16 @@ Some notes on these files:
 
 ## Commands
 
-| Command          | What it does                                                    |
-| ---------------- | --------------------------------------------------------------- |
-| `pnpm dev`       | Local dev server at http://localhost:4321                       |
-| `pnpm build`     | Build, then render the PDFs and OG cards, then check the budget |
-| `pnpm preview`   | Serve `dist/`                                                   |
-| `pnpm typecheck` | `astro check`                                                   |
-| `pnpm format`    | Prettier (with the Astro plugin)                                |
-| `pnpm budget`    | Re-run the performance budget against an existing `dist/`       |
+| Command              | What it does                                                    |
+| -------------------- | --------------------------------------------------------------- |
+| `pnpm dev`           | Local dev server at http://localhost:4321                       |
+| `pnpm build`         | Build, then render the PDFs and OG cards, then check the budget |
+| `pnpm preview`       | Serve `dist/`                                                   |
+| `pnpm typecheck`     | `astro check`                                                   |
+| `pnpm format`        | Prettier (with the Astro plugin)                                |
+| `pnpm budget`        | Re-run the performance budget against an existing `dist/`       |
+| `pnpm github`        | Fetch GitHub activity into `.cache/github.json` (needs a token) |
+| `pnpm github:sample` | Write made-up activity, marked as sample, for local work        |
 
 `pnpm build` needs Chromium. Locally, `pnpm exec playwright install chromium`
 once.
@@ -92,7 +94,23 @@ once.
   | Fonts                      | 80 KB  |
   | Total                      | 120 KB |
 
-  Pages currently come in at about 84 KB.
+  Pages currently come in at about 88–95 KB.
+
+- **GitHub activity.** `scripts/fetch-github.mjs` runs first in `pnpm build`
+  and writes `.cache/github.json` (not committed). The home page's Activity
+  section and the terminal's `gh stats` read it at build time, so visitors'
+  browsers never call GitHub.
+  - It needs `GITHUB_TOKEN` or `GH_TOKEN`. Without one, or if GitHub errors,
+    it keeps the last cached data; with none at all, the section is left out.
+    It never fails the build. Locally: `GH_TOKEN=$(gh auth token) pnpm github`,
+    or `pnpm github:sample`.
+  - Private work appears only as counts in the calendar, and only if
+    **Private contributions** is on in your GitHub profile settings.
+    Languages and recent pushes come from public, non-fork repositories.
+  - `GITHUB_HIDDEN_REPOS` (comma-separated, default `config-tool`) leaves
+    public repositories out of languages and recent pushes.
+- **Achievements.** An optional game layer in `src/data/achievements.ts` and
+  `src/scripts/achievements.ts`. Hidden in recruiter mode.
 
 ## Deployment
 
@@ -101,8 +119,10 @@ in order:
 
 1. typecheck
 2. format check
-3. build, render the PDFs and OG cards, check the budget
+3. fetch GitHub activity, build, render the PDFs and OG cards, check the budget
 4. publish to GitHub Pages
+
+It also runs daily on a schedule, so the GitHub activity stays current.
 
 The generated PDFs and images are committed too, so `pnpm dev` has them.
 
@@ -115,3 +135,8 @@ variables → Actions → Variables**:
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `SITE_URL`    | A custom domain, e.g. `https://example.com`. Also add `public/CNAME` containing the bare domain, and point a DNS `CNAME` at `vancebaritugo.github.io`. |
 | `GOATCOUNTER` | A [GoatCounter](https://www.goatcounter.com) site code. This turns on cookie-less analytics. Leave it unset for no analytics.                          |
+
+The activity section uses the workflow's built-in `GITHUB_TOKEN`. If that
+can't read your contribution calendar, add a repository secret named
+`GH_STATS_TOKEN`: a fine-grained personal access token with no repository
+access, which is enough to read public profile data.

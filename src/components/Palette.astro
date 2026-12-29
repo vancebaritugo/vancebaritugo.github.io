@@ -6,6 +6,7 @@
 import { caseStudies } from '../data/case-studies';
 import { experience, period } from '../data/experience';
 import { profile } from '../data/profile';
+import { github } from '../lib/github';
 import type { TermData } from '../lib/terminal';
 import { caseHref, resumePdf, withBase } from '../lib/url';
 
@@ -21,6 +22,16 @@ type Item = {
 const items: Item[] = [
   { group: 'Go to', label: 'Selected work', hint: '#work', href: withBase('/#work') },
   { group: 'Go to', label: 'Experience timeline', hint: '#path', href: withBase('/#path') },
+  ...(github
+    ? [
+        {
+          group: 'Go to',
+          label: 'GitHub activity',
+          hint: '#activity',
+          href: withBase('/#activity'),
+        },
+      ]
+    : []),
   { group: 'Go to', label: 'After hours', hint: '#builds', href: withBase('/#builds') },
   { group: 'Go to', label: 'Contact', hint: '#contact', href: withBase('/#contact') },
   ...caseStudies.map((cs) => ({
@@ -80,6 +91,20 @@ const term: TermData = {
     metric: `${cs.metric} — ${cs.metricLabel}`,
     summary: cs.card.challenge,
   })),
+  github: github
+    ? {
+        login: github.login,
+        sample: github.sample,
+        total: github.total,
+        privateCount: github.privateCount,
+        longest: github.longest,
+        current: github.current,
+        busiest: github.busiest,
+        recentWeeks: github.recentWeeks,
+        languages: github.languages,
+        pushes: github.pushes.map(({ repo, message, date }) => ({ repo, message, date })),
+      }
+    : undefined,
 };
 /** Lower-case and strip accents so “resume” finds “Résumé”. */
 const fold = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();

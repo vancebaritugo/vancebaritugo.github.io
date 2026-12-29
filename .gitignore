@@ -1,6 +1,8 @@
 # build output
 dist/
 .astro/
+# GitHub activity, fetched at build time (scripts/fetch-github.mjs)
+.cache/
 
 # dependencies
 node_modules/

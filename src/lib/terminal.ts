@@ -10,6 +10,19 @@ export type TermData = {
   contact: [string, string][];
   jobs: { id: string; title: string; period: string; key: string[] }[];
   cases: { slug: string; file: string; title: string; metric: string; summary: string }[];
+  /** GitHub activity, when the build had it (see src/lib/github.ts). */
+  github?: {
+    login: string;
+    sample: boolean;
+    total: number;
+    privateCount: number;
+    longest: number;
+    current: number;
+    busiest: string;
+    recentWeeks: number[];
+    languages: { name: string; pct: number }[];
+    pushes: { repo: string; message: string; date: string }[];
+  };
 };
 
 export type Tone = 'out' | 'ac' | 'dim' | 'err';
@@ -31,6 +44,8 @@ const SECTIONS: Record<string, string> = {
   path: '/#path',
   experience: '/#path',
   builds: '/#builds',
+  activity: '/#activity',
+  github: '/#activity',
   contact: '/#contact',
   resume: '/resume.pdf',
   home: '/',
@@ -42,6 +57,7 @@ const HELP = [
   'cat <file>          print a file',
   'open <name>         work · path · builds · contact · resume',
   '                    or a case study: payments · onboarding · …',
+  'gh stats            GitHub activity · --langs · --recent',
   'recruiter           toggle recruiter mode',
   'motion              toggle animations',
   'achievements        your progress (there are secrets)',
@@ -76,6 +92,8 @@ export function run(input: string, data: TermData): Result {
     case 'open':
     case 'cd':
       return open(arg, data);
+    case 'gh':
+      return { lines: gh(input.trim().split(/\s+/).slice(1), data) };
     case 'recruiter':
       return {
         lines: [out('toggling recruiter mode…', 'dim')],
@@ -96,6 +114,55 @@ export function run(input: string, data: TermData): Result {
     default:
       return { lines: [out(`command not found: ${cmd} — try help`, 'err')] };
   }
+}
+
+const pad = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s.padEnd(n));
+const num = (x: number) => x.toLocaleString('en-US');
+
+/** `gh stats [--langs | --recent]`: a tiny imitation of the GitHub CLI. */
+function gh(args: string[], data: TermData): Line[] {
+  const [sub = '', flag = ''] = args.map((a) => a.toLowerCase());
+  if (sub !== 'stats') return [out('usage: gh stats [--langs | --recent]', 'dim')];
+  const g = data.github;
+  if (!g) return [out('gh: no GitHub data in this build', 'err')];
+  const head = g.sample ? [out('(sample data)', 'dim')] : [];
+
+  if (flag === '--langs' || flag === '-l') {
+    return [
+      ...head,
+      ...g.languages.map((l) => {
+        const filled = Math.round((l.pct / 100) * 24);
+        return out(
+          `${pad(l.name, 14)}${'█'.repeat(filled)}${'░'.repeat(24 - filled)} ${String(l.pct).padStart(3)}%`,
+        );
+      }),
+      out('public repositories, by bytes', 'dim'),
+    ];
+  }
+  if (flag === '--recent' || flag === '-r') {
+    if (!g.pushes.length) return [...head, out('no recent public pushes', 'dim')];
+    return [
+      ...head,
+      ...g.pushes.map((p) => out(`${pad(p.date, 8)}${pad(p.repo, 25)}${pad(p.message, 38)}`)),
+      out('private repositories are counted, never named', 'dim'),
+    ];
+  }
+  if (flag) return [out(`gh stats: unknown flag ${flag}`, 'err')];
+
+  const ticks = '▁▂▃▄▅▆▇█';
+  const max = Math.max(1, ...g.recentWeeks);
+  const spark = g.recentWeeks.map((n) => ticks[Math.round((n / max) * 7)]).join('');
+  return [
+    ...head,
+    out(`${pad('contributions', 16)}${num(g.total)} in the last 12 months`),
+    ...(g.privateCount > 0
+      ? [out(`${pad('', 16)}${num(g.privateCount)} to private repos, counted but not named`, 'dim')]
+      : []),
+    out(`${pad('streak', 16)}current ${g.current}d · longest ${g.longest}d`),
+    out(`${pad('busiest day', 16)}${g.busiest}`),
+    out(`${pad('per week', 16)}${spark}  last ${g.recentWeeks.length} weeks`),
+    out(`tip: gh stats --langs · gh stats --recent · open activity`, 'dim'),
+  ];
 }
 
 function ls(arg: string, data: TermData): Line[] {

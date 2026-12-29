@@ -5,6 +5,9 @@ on:
     branches: [main]
   # Allows a redeploy from the Actions tab without pushing a commit.
   workflow_dispatch:
+  # Rebuild daily so the GitHub activity section stays current.
+  schedule:
+    - cron: '23 4 * * *'
 
 permissions:
   contents: read
@@ -51,6 +54,10 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
           PUBLIC_GOATCOUNTER: ${{ vars.GOATCOUNTER }}
+          # Read-only GitHub API access for the activity section. The built-in
+          # token is enough; a GH_STATS_TOKEN secret (a fine-grained token with
+          # no repository access) is used instead when one is set.
+          GITHUB_TOKEN: ${{ secrets.GH_STATS_TOKEN || secrets.GITHUB_TOKEN }}
 
       - uses: actions/configure-pages@v5
 

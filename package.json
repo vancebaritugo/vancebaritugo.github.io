@@ -6,7 +6,9 @@
   "packageManager": "pnpm@10.33.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/generate-assets.mjs && node scripts/check-budget.mjs",
+    "build": "node scripts/fetch-github.mjs && astro build && node scripts/generate-assets.mjs && node scripts/check-budget.mjs",
+    "github": "node scripts/fetch-github.mjs",
+    "github:sample": "node scripts/fetch-github.mjs --sample",
     "preview": "astro preview",
     "typecheck": "astro check",
     "budget": "node scripts/check-budget.mjs",
