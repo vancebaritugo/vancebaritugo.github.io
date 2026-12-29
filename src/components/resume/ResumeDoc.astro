@@ -44,7 +44,6 @@ const secondPage = experience.slice(2);
     <header class="top">
       <div class="name-row">
         <h1>{profile.name}</h1>
-        {profile.available && <span class="avail">Open to new opportunities</span>}
       </div>
       <p class="role">{profile.headline}</p>
       <p class="contact">
@@ -231,10 +230,6 @@ const secondPage = experience.slice(2);
     font-size: 32px;
     line-height: 1.1;
     font-weight: 700;
-  }
-  .avail {
-    font-size: 12px;
-    color: var(--soft);
   }
   .role {
     font-size: 16px;

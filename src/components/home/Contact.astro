@@ -23,6 +23,7 @@ const words = profile.cta.map((w) => [...w].map((ch) => ({ ch, i: i++ })));
         ))
       }
     </h2>
+    {profile.contactNote && <p class="note">{profile.contactNote}</p>}
     <div class="links">
       <a href={`mailto:${profile.email}`} class="cta btn mail">{profile.email}</a>
       <button type="button" class="pill btn copy" data-copy={profile.email}>
@@ -76,6 +77,11 @@ const words = profile.cta.map((w) => [...w].map((ch) => ({ ch, i: i++ })));
       transform: translateY(-0.16em);
       color: var(--ac);
     }
+  }
+  .note {
+    margin: -8px 0 0;
+    font-size: clamp(17px, 1.6vw, 20px);
+    color: var(--fg-2);
   }
   .links {
     display: flex;
