@@ -1,6 +1,7 @@
 /**
- * Drives the <dialog> in Palette.astro: ⌘K / Ctrl+K to open, type to filter,
- * arrows to move, Enter to run. A leading `>` swaps the list for the terminal.
+ * Drives the <dialog> in Palette.astro: ⌘K / Ctrl+K (or /) to open, type to
+ * filter, arrows to move, Enter to run. A leading `>` swaps the list for the
+ * terminal, and ` (backtick) opens straight into it.
  */
 import { run, type Line, type TermData } from '../lib/terminal';
 import { toggleMotion, toggleRecruiter } from './prefs';
@@ -28,7 +29,7 @@ export function initPalette() {
   function render() {
     const q = input.value;
     const termMode = q.startsWith('>');
-    glyph.textContent = termMode ? '$' : '⌘';
+    glyph.textContent = termMode ? '$' : '/';
     list.hidden = termMode;
     term.hidden = !termMode;
     enter.textContent = termMode ? 'the command' : 'the first match';
@@ -167,11 +168,30 @@ export function initPalette() {
     if (e.target === dialog) close();
   });
 
+  /** True while the visitor is typing somewhere a key press means a character. */
+  const typing = (t: EventTarget | null) =>
+    t instanceof HTMLElement &&
+    (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+
   document.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    // `code` is the physical key, so this also works on non-Latin layouts.
+    if (
+      (e.metaKey || e.ctrlKey) &&
+      !e.altKey &&
+      (e.code === 'KeyK' || e.key.toLowerCase() === 'k')
+    ) {
       e.preventDefault();
       if (dialog.open) close();
       else open();
+      return;
+    }
+    if (dialog.open || e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
+    if (e.key === '`') {
+      e.preventDefault();
+      open('>');
+    } else if (e.key === '/') {
+      e.preventDefault();
+      open();
     }
   });
 

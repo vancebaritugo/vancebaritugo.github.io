@@ -68,6 +68,8 @@ const person = {
       (function () {
         var r = document.documentElement;
         r.classList.add('js');
+        if (/Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent))
+          r.classList.add('mac');
         try {
           var view = new URLSearchParams(location.search).get('view');
           if (view === 'recruiter') localStorage.setItem('recruiter', '1');

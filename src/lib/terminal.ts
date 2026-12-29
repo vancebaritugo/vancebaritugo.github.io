@@ -43,13 +43,14 @@ const HELP = [
   '                    or a case study: payments · onboarding · …',
   'recruiter           toggle recruiter mode',
   'motion              toggle animations',
-  'clear · exit',
+  'clear · exit        (cls, dir and type work too)',
 ];
 
 export function run(input: string, data: TermData): Result {
   const [rawCmd = '', rawArg = ''] = input.trim().split(/\s+/);
   const cmd = rawCmd.toLowerCase();
-  const arg = rawArg.toLowerCase().replace(/^\.\//, '').replace(/\/$/, '');
+  // Accept Windows-style paths too: .\case-studies\payments.md
+  const arg = rawArg.toLowerCase().replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/$/, '');
 
   switch (cmd) {
     case '':
@@ -58,14 +59,17 @@ export function run(input: string, data: TermData): Result {
     case '?':
       return { lines: HELP.map((t) => out(t)) };
     case 'clear':
+    case 'cls':
       return { lines: [], effect: { kind: 'clear' } };
     case 'exit':
       return { lines: [], effect: { kind: 'exit' } };
     case 'whoami':
       return { lines: [out(data.whoami)] };
     case 'ls':
+    case 'dir':
       return { lines: ls(arg, data) };
     case 'cat':
+    case 'type':
       return { lines: cat(arg, data) };
     case 'open':
     case 'cd':

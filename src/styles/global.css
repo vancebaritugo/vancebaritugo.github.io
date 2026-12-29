@@ -403,3 +403,13 @@ html:not(.calm) .if-calm {
 html:not(.recruiter) .if-recruiter {
   display: none !important;
 }
+
+/* ---------------------------------------------------- keyboard labels */
+/* ⌘ on Apple devices, Ctrl elsewhere; `mac` is set in Base.astro. */
+.mac .k-pc,
+.k-mac {
+  display: none;
+}
+.mac .k-mac {
+  display: inline;
+}

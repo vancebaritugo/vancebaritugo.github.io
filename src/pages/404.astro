@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { caseStudies } from '../data/case-studies';
 import { caseHref, withBase } from '../lib/url';
+import Kbd from '../components/Kbd.astro';
 ---
 
 <Base title="Not found — Vance Baritugo" noindex>
@@ -24,7 +25,11 @@ import { caseHref, withBase } from '../lib/url';
           ))
         }
       </ul>
-      <p class="mono hint">or press <kbd>⌘K</kbd> and type <b>&gt;</b> for the terminal</p>
+      <p class="mono hint">
+        or{' '}
+        <button type="button" class="termlink" data-open-palette=">">open the terminal</button>{' '}
+        (<Kbd /> then <b>&gt;</b>, or just <kbd>`</kbd>)
+      </p>
     </div>
   </main>
 </Base>
@@ -73,6 +78,19 @@ import { caseHref, withBase } from '../lib/url';
     color: var(--dim);
   }
   .hint b {
+    color: var(--ac);
+  }
+  .termlink {
+    font: inherit;
+    color: var(--fg-2);
+    background: none;
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .termlink:hover {
     color: var(--ac);
   }
   kbd {
